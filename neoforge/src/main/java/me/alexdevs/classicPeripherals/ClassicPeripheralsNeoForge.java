@@ -23,6 +23,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -71,13 +75,7 @@ public class ClassicPeripheralsNeoForge {
         });
     }
 
-    private void onGatherData(GatherDataEvent event) {
-        ClassicPeripheralsDataGenerator.gatherData(event);
-    }
 
-    private void onServerStarted(ServerStartedEvent event) {
-        ClassicPeripherals.onServerStarted(event.getServer());
-    }
 
     @EventBusSubscriber(modid = ClassicPeripherals.MOD_ID)
     private static class ServerEvents {
@@ -95,5 +93,30 @@ public class ClassicPeripheralsNeoForge {
                         S2CConfigurationPayload.TYPE,
                         S2CConfigurationPayload.CODEC,
                         (payload, context) -> ClassicPeripherals.applyConfiguration(payload));
+    }
+
+
+    private void onGatherData(GatherDataEvent event) {
+        ClassicPeripheralsDataGenerator.gatherData(event);
+    }
+
+    private void onServerStarting(ServerStartingEvent event) {
+        ClassicPeripherals.onServerStarting(event.getServer());
+    }
+
+    private void onServerStarted(ServerStartedEvent event) {
+        ClassicPeripherals.onServerStarted(event.getServer());
+    }
+
+    private void onServerStopped(ServerStoppedEvent event) {
+        ClassicPeripherals.onServerStopped(event.getServer());
+    }
+
+    private void onServerTick(ServerTickEvent.Pre event) {
+        ClassicPeripherals.tick(event.getServer());
+    }
+
+    private void onLevelTick(LevelTickEvent.Pre event) {
+        ClassicPeripherals.levelTick(event.getLevel());
     }
 }

@@ -6,6 +6,7 @@ import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.peripherals.crypto.upgrades.PocketCrypto;
 import me.alexdevs.classicPeripherals.peripherals.radio.upgrades.PocketRadio;
 import me.alexdevs.classicPeripherals.peripherals.rfid.upgrades.PocketRfid;
+import me.alexdevs.classicPeripherals.peripherals.satellite.dish.upgrades.PocketSatellite;
 import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
@@ -32,6 +33,11 @@ public class PocketUpgradeGenerator {
         upgrades.register(
                 key(id("rfid")),
                 new PocketRfid(new ItemStack(ModRegistry.Blocks.RFID_SCANNER.get().asItem()))
+        );
+
+        upgrades.register(
+                key(id("satellite")),
+                new PocketSatellite(new ItemStack(ModRegistry.Blocks.SATELLITE_DISH.get().asItem()))
         );
     }
 

@@ -40,6 +40,12 @@ import me.alexdevs.classicPeripherals.peripherals.rfid.item.RfidBadgeItem;
 import me.alexdevs.classicPeripherals.peripherals.rfid.item.RfidBadgeRecipe;
 import me.alexdevs.classicPeripherals.peripherals.rfid.upgrades.PocketRfid;
 import me.alexdevs.classicPeripherals.peripherals.rfid.upgrades.TurtleRfid;
+import me.alexdevs.classicPeripherals.peripherals.satellite.dish.SatelliteDishBlock;
+import me.alexdevs.classicPeripherals.peripherals.satellite.dish.SatelliteDishBlockEntity;
+import me.alexdevs.classicPeripherals.peripherals.satellite.dish.upgrades.PocketSatellite;
+import me.alexdevs.classicPeripherals.peripherals.satellite.dish.upgrades.TurtleSatellite;
+import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlock;
+import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlockEntity;
 import me.alexdevs.classicPeripherals.peripherals.scanner.ScannerBlock;
 import me.alexdevs.classicPeripherals.peripherals.scanner.ScannerBlockEntity;
 import me.alexdevs.classicPeripherals.peripherals.scanner.screen.ScannerMenu;
@@ -80,25 +86,30 @@ public class ModRegistry {
                     .title(Component.translatable("itemGroup.classicperipherals"))
                     .icon(() -> ModRegistry.Blocks.TOWER_HEAD.get().asItem().getDefaultInstance())
                     .displayItems((context, entries) -> {
-                        entries.accept(ModRegistry.Blocks.TOWER_BASE.get());
-                        entries.accept(ModRegistry.Blocks.TOWER_SEGMENT.get());
-                        entries.accept(ModRegistry.Blocks.TOWER_HEAD.get());
-                        entries.accept(ModRegistry.Blocks.ANTENNA.get());
-                        entries.accept(ModRegistry.Items.COPPER_COIL.get());
-                        entries.accept(ModRegistry.Blocks.NFC_READER.get());
-                        entries.accept(ModRegistry.Blocks.RFID_SCANNER.get());
-                        entries.accept(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR.get());
-                        entries.accept(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR_SLIM.get());
-                        entries.accept(ModRegistry.Blocks.SCANNER.get());
-                        entries.accept(ModRegistry.Blocks.PRESENCE_SENSOR.get());
+                        entries.accept(Blocks.TOWER_BASE.get());
+                        entries.accept(Blocks.TOWER_SEGMENT.get());
+                        entries.accept(Blocks.TOWER_HEAD.get());
+                        entries.accept(Blocks.ANTENNA.get());
+                        entries.accept(Items.COPPER_COIL.get());
+                        entries.accept(Blocks.NFC_READER.get());
+                        entries.accept(Blocks.RFID_SCANNER.get());
+                        entries.accept(Blocks.CRYPTOGRAPHIC_ACCELERATOR.get());
+                        entries.accept(Blocks.CRYPTOGRAPHIC_ACCELERATOR_SLIM.get());
+                        entries.accept(Blocks.SCANNER.get());
+                        entries.accept(Blocks.PRESENCE_SENSOR.get());
+
+                        if (Services.PLATFORM.isDevelopmentEnvironment()) {
+                            entries.accept(Blocks.SATELLITE_LAUNCHER.get());
+                            entries.accept(Blocks.SATELLITE_DISH.get());
+                        }
 
                         addTurtle(entries, dan200.computercraft.shared.ModRegistry.Items.TURTLE_NORMAL.get(), context.holders());
                         addTurtle(entries, dan200.computercraft.shared.ModRegistry.Items.TURTLE_ADVANCED.get(), context.holders());
                         addPocket(entries, dan200.computercraft.shared.ModRegistry.Items.POCKET_COMPUTER_NORMAL.get(), context.holders());
                         addPocket(entries, dan200.computercraft.shared.ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get(), context.holders());
 
-                        addColoredItem(entries, ModRegistry.Items.NFC_CARD.get());
-                        addColoredItem(entries, ModRegistry.Items.RFID_BADGE.get());
+                        addColoredItem(entries, Items.NFC_CARD.get());
+                        addColoredItem(entries, Items.RFID_BADGE.get());
                     })
                     .build());
 
@@ -201,6 +212,20 @@ public class ModRegistry {
                 .isRedstoneConductor(Blocks::never)
         ));
 
+        public static final RegistrySupplier<SatelliteLauncherBlock> SATELLITE_LAUNCHER = register("satellite_launcher", () -> new SatelliteLauncherBlock(BlockBehaviour.Properties.of()
+                .strength(2.0F)
+                .mapColor(MapColor.STONE)
+                .isValidSpawn(Blocks::never)
+                .isRedstoneConductor(Blocks::never)
+        ));
+
+        public static final RegistrySupplier<SatelliteDishBlock> SATELLITE_DISH = register("satellite_dish", () -> new SatelliteDishBlock(BlockBehaviour.Properties.of()
+                .strength(2.0F)
+                .mapColor(MapColor.STONE)
+                .isValidSpawn(Blocks::never)
+                .isRedstoneConductor(Blocks::never)
+        ));
+
         private static <T extends Block> RegistrySupplier<T> register(String name, Supplier<T> block) {
             var registered = BLOCKS.register(name, block);
             ITEMS.register(name, () -> new BlockItem(registered.get(), new Item.Properties()));
@@ -261,6 +286,12 @@ public class ModRegistry {
         public static final RegistrySupplier<BlockEntityType<PresenceSensorBlockEntity>> PRESENCE_SENSOR = register("presence_sensor",
                 () -> BlockEntityType.Builder.of(PresenceSensorBlockEntity::new, Blocks.PRESENCE_SENSOR.get()).build(null));
 
+        public static final RegistrySupplier<BlockEntityType<SatelliteLauncherBlockEntity>> SATELLITE_LAUNCHER = register("satellite_launcher",
+                () -> BlockEntityType.Builder.of(SatelliteLauncherBlockEntity::new, Blocks.SATELLITE_LAUNCHER.get()).build(null));
+
+        public static final RegistrySupplier<BlockEntityType<SatelliteDishBlockEntity>> SATELLITE_DISH = register("satellite_dish",
+                () -> BlockEntityType.Builder.of(SatelliteDishBlockEntity::new, Blocks.SATELLITE_DISH.get()).build(null));
+
         private static <T extends BlockEntityType<?>> RegistrySupplier<T> register(String path, Supplier<T> factory) {
             return BLOCK_ENTITIES.register(path, factory);
         }
@@ -279,6 +310,8 @@ public class ModRegistry {
             registrar.register(TileEntities.CRYPTOGRAPHIC_ACCELERATOR_SLIM.get(), CryptographicAcceleratorSlimBlockEntity::peripheral);
             registrar.register(TileEntities.SCANNER.get(), (block, dir) -> block.peripheral());
             registrar.register(TileEntities.PRESENCE_SENSOR.get(), PresenceSensorBlockEntity::peripheral);
+            registrar.register(TileEntities.SATELLITE_LAUNCHER.get(), (block, dir) -> block.peripheral());
+            registrar.register(TileEntities.SATELLITE_DISH.get(), SatelliteDishBlockEntity::peripheral);
         }
     }
 
@@ -292,6 +325,9 @@ public class ModRegistry {
         public static final UpgradeType<PocketRfid> POCKET_RFID = UpgradeType.simpleWithCustomItem(PocketRfid::new);
         public static final UpgradeType<TurtleRfid> TURTLE_RFID = UpgradeType.simpleWithCustomItem(TurtleRfid::new);
 
+        public static final UpgradeType<PocketSatellite> POCKET_SATELLITE = UpgradeType.simpleWithCustomItem(PocketSatellite::new);
+        public static final UpgradeType<TurtleSatellite> TURTLE_SATELLITE = UpgradeType.simpleWithCustomItem(TurtleSatellite::new);
+
         public static void register(UpgradeRegistrar registrar) {
             registrar.registerPocketUpgrade("radio", POCKET_RADIO);
             registrar.registerTurtleUpgrade("radio", TURTLE_RADIO);
@@ -299,6 +335,8 @@ public class ModRegistry {
             registrar.registerTurtleUpgrade("crypto", TURTLE_CRYPTO);
             registrar.registerPocketUpgrade("rfid", POCKET_RFID);
             registrar.registerTurtleUpgrade("rfid", TURTLE_RFID);
+            registrar.registerPocketUpgrade("satellite", POCKET_SATELLITE);
+            registrar.registerTurtleUpgrade("satellite", TURTLE_SATELLITE);
         }
 
         static void initialize() {

@@ -12,6 +12,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Registry;
@@ -47,7 +48,11 @@ public class ClassicPeripheralsFabric implements ModInitializer {
             }
         });
 
+        ServerLifecycleEvents.SERVER_STARTING.register(ClassicPeripherals::onServerStarting);
         ServerLifecycleEvents.SERVER_STARTED.register(ClassicPeripherals::onServerStarted);
+        ServerLifecycleEvents.SERVER_STOPPED.register(ClassicPeripherals::onServerStopped);
+        ServerTickEvents.START_SERVER_TICK.register(ClassicPeripherals::tick);
+        ServerTickEvents.START_WORLD_TICK.register(ClassicPeripherals::levelTick);
 
         PayloadTypeRegistry.playS2C().register(S2CConfigurationPayload.TYPE, S2CConfigurationPayload.CODEC);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

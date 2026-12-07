@@ -6,6 +6,7 @@ import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.peripherals.crypto.slim.CryptographicAcceleratorSlimBlock;
 import me.alexdevs.classicPeripherals.peripherals.nfc.NfcReaderBlock;
 import me.alexdevs.classicPeripherals.peripherals.rfid.RfidScannerBlock;
+import me.alexdevs.classicPeripherals.peripherals.satellite.dish.SatelliteDishBlock;
 import me.alexdevs.classicPeripherals.peripherals.scanner.ScannerBlock;
 import net.minecraft.data.models.BlockModelGenerators;
 import net.minecraft.data.models.blockstates.MultiVariantGenerator;
@@ -48,11 +49,12 @@ public class BlockModelProvider {
         generators.delegateItemModel(ModRegistry.Blocks.TOWER_HEAD.get(), getModelLocation(ModRegistry.Blocks.TOWER_HEAD.get(), "_off"));
         generators.delegateItemModel(ModRegistry.Blocks.ANTENNA.get(), getModelLocation(ModRegistry.Blocks.ANTENNA.get(), "_off"));
 
-        createNfcReaderModel(generators, ModRegistry.Blocks.NFC_READER.get());
-        createRfidScannerModel(generators, ModRegistry.Blocks.RFID_SCANNER.get());
-        createScannerModel(generators, ModRegistry.Blocks.SCANNER.get());
-        createCryptographicAcceleratorSlimModel(generators, ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR_SLIM.get());
+        createNfcReaderModel(generators);
+        createRfidScannerModel(generators);
+        createScannerModel(generators);
+        createCryptographicAcceleratorSlimModel(generators);
         createPresenceSensorModel(generators);
+        createSatelliteDishModel(generators);
 
         generators.createHorizontallyRotatedBlock(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR.get(), TexturedModel.ORIENTABLE);
         generators.delegateItemModel(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR.get(), getModelLocation(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR.get()));
@@ -60,9 +62,11 @@ public class BlockModelProvider {
         registerTurtleUpgrade(generators, "block/turtle_radio", "block/turtle_radio_face");
         registerTurtleUpgrade(generators, "block/turtle_crypto", "block/turtle_crypto_face");
         registerTurtleRfidUpgrade(generators, "block/turtle_rfid", "block/turtle_rfid_face");
+        registerTurtleRfidUpgrade(generators, "block/turtle_satellite", "block/turtle_satellite_face");
     }
 
-    private static void createNfcReaderModel(BlockModelGenerators generators, NfcReaderBlock block) {
+    private static void createNfcReaderModel(BlockModelGenerators generators) {
+        var block = ModRegistry.Blocks.NFC_READER.get();
         generators.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block)
                 .with(BlockModelGenerators.createHorizontalFacingDispatch())
                 .with(createModelDispatch(NfcReaderBlock.STATE, value -> {
@@ -82,7 +86,8 @@ public class BlockModelProvider {
         generators.delegateItemModel(block, getModelLocation(block, "_none"));
     }
 
-    private static void createRfidScannerModel(BlockModelGenerators generators, RfidScannerBlock block) {
+    private static void createRfidScannerModel(BlockModelGenerators generators) {
+        var block = ModRegistry.Blocks.RFID_SCANNER.get();
         generators.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block)
                 .with(BlockModelGenerators.createFacingDispatch())
                 .with(createModelDispatch(RfidScannerBlock.ACTIVE, value -> {
@@ -97,7 +102,8 @@ public class BlockModelProvider {
         generators.delegateItemModel(block, getModelLocation(block));
     }
 
-    private static void createCryptographicAcceleratorSlimModel(BlockModelGenerators generators, CryptographicAcceleratorSlimBlock block) {
+    private static void createCryptographicAcceleratorSlimModel(BlockModelGenerators generators) {
+        var block = ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR_SLIM.get();
         generators.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block, Variant.variant()
                         .with(VariantProperties.MODEL, ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "block/cryptographic_accelerator_slim")))
                 .with(BlockModelGenerators.createFacingDispatch())
@@ -106,14 +112,16 @@ public class BlockModelProvider {
     }
 
     private static void createPresenceSensorModel(BlockModelGenerators generators) {
-        generators.blockStateOutput.accept(MultiVariantGenerator.multiVariant(ModRegistry.Blocks.PRESENCE_SENSOR.get(), Variant.variant()
+        var block = ModRegistry.Blocks.PRESENCE_SENSOR.get();
+        generators.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block, Variant.variant()
                         .with(VariantProperties.MODEL, ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "block/presence_sensor")))
                 .with(BlockModelGenerators.createFacingDispatch())
         );
-        generators.delegateItemModel(ModRegistry.Blocks.PRESENCE_SENSOR.get(), getModelLocation(ModRegistry.Blocks.PRESENCE_SENSOR.get()));
+        generators.delegateItemModel(block, getModelLocation(block));
     }
 
-    private static void createScannerModel(BlockModelGenerators generators, ScannerBlock block) {
+    private static void createScannerModel(BlockModelGenerators generators) {
+        var block = ModRegistry.Blocks.SCANNER.get();
         generators.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block)
                 .with(BlockModelGenerators.createHorizontalFacingDispatch())
                 .with(createModelDispatch(ScannerBlock.TRAY, value -> {
@@ -126,6 +134,15 @@ public class BlockModelProvider {
                 }))
         );
         generators.delegateItemModel(block, getModelLocation(block, "_front"));
+    }
+
+    private static void createSatelliteDishModel(BlockModelGenerators generators) {
+        var block = ModRegistry.Blocks.SATELLITE_DISH.get();
+        generators.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block, Variant.variant()
+                        .with(VariantProperties.MODEL, ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "block/satellite_dish")))
+                .with(BlockModelGenerators.createFacingDispatch())
+        );
+        generators.delegateItemModel(block, getModelLocation(block));
     }
 
     private static void registerTurtleUpgrade(BlockModelGenerators generators, String name, String texture) {

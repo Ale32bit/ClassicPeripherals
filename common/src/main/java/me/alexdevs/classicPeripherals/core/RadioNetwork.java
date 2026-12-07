@@ -11,11 +11,12 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class RadioNetwork {
-    private static final Set<AbstractRadioPeripheral> receivers = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     public static final int MIN_FREQUENCY = 0;
     public static final int MAX_FREQUENCY = 0xFFFF;
     public static final int STEP_FREQUENCY = 1;
+
+    private final Set<AbstractRadioPeripheral> receivers = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     public static int getChannel(int frequency) {
         return (frequency - MIN_FREQUENCY) / STEP_FREQUENCY;
@@ -25,17 +26,17 @@ public class RadioNetwork {
         return channel * STEP_FREQUENCY + MIN_FREQUENCY;
     }
 
-    public static void addReceiver(AbstractRadioPeripheral receiver) {
+    public void addReceiver(AbstractRadioPeripheral receiver) {
         Objects.requireNonNull(receiver);
         receivers.add(receiver);
     }
 
-    public static void removeReceiver(AbstractRadioPeripheral receiver) {
+    public void removeReceiver(AbstractRadioPeripheral receiver) {
         Objects.requireNonNull(receiver);
         receivers.remove(receiver);
     }
 
-    public static void broadcast(AbstractRadioPeripheral source, String data) {
+    public void broadcast(AbstractRadioPeripheral source, String data) {
         if (!source.canBroadcast()) {
             return;
         }
@@ -47,7 +48,7 @@ public class RadioNetwork {
         }
     }
 
-    private static void tryBroadcast(AbstractRadioPeripheral sender, AbstractRadioPeripheral receiver, String data) {
+    private void tryBroadcast(AbstractRadioPeripheral sender, AbstractRadioPeripheral receiver, String data) {
         if (sender == receiver) {
             return;
         }

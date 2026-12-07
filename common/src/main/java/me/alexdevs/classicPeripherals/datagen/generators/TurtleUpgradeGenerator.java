@@ -34,6 +34,11 @@ public class TurtleUpgradeGenerator {
                 key(id("rfid")),
                 new TurtleRfid(new ItemStack(ModRegistry.Blocks.RFID_SCANNER.get().asItem()))
         );
+
+        upgrades.register(
+                key(id("satellite")),
+                new TurtleRfid(new ItemStack(ModRegistry.Blocks.SATELLITE_DISH.get().asItem()))
+        );
     }
 
     // Set up the dynamic registries to contain our turtle upgrades.

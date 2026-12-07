@@ -40,10 +40,13 @@ public class LanguageGenerator implements DataProvider {
         add(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR_SLIM.get(), "Cryptographic Accelerator");
         add(ModRegistry.Blocks.SCANNER.get(), "Scanner");
         add(ModRegistry.Blocks.PRESENCE_SENSOR.get(), "Presence Sensor");
+        add(ModRegistry.Blocks.SATELLITE_LAUNCHER.get(), "Satellite Launcher");
+        add(ModRegistry.Blocks.SATELLITE_DISH.get(), "Satellite Dish");
 
         add("upgrade.radio.adjective", "Radio");
         add("upgrade.crypto.adjective", "Crypto");
         add("upgrade.rfid.adjective", "RFID");
+        add("upgrade.satellite.adjective", "Satellite");
 
         add("tooltip.classicperipherals.enderModemNerf", "Classic Peripherals limits the Ender Modem to %.2fx the range of a Wireless Modem.");
     }
