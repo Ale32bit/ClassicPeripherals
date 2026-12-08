@@ -7,15 +7,15 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NonNull;
 
 public class PrintoutSlot extends Slot {
-        public PrintoutSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
-        }
+    public PrintoutSlot(Container container, int slot, int x, int y) {
+        super(container, slot, x, y);
+    }
 
-        public boolean mayPlace(@NonNull ItemStack stack) {
-            return isPrintout(stack);
-        }
+    public boolean mayPlace(@NonNull ItemStack stack) {
+        return isPrintout(stack);
+    }
 
-        public static boolean isPrintout(ItemStack stack) {
-            return stack.getItem() instanceof PrintoutItem;
-        }
+    public static boolean isPrintout(ItemStack stack) {
+        return stack.getItem() instanceof PrintoutItem;
+    }
 }
