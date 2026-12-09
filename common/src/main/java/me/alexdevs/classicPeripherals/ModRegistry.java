@@ -12,6 +12,7 @@ import dan200.computercraft.core.util.Colour;
 import dan200.computercraft.shared.pocket.items.PocketComputerItem;
 import dan200.computercraft.shared.turtle.items.TurtleItem;
 import dan200.computercraft.shared.util.DataComponentUtil;
+import me.alexdevs.classicPeripherals.client.render.blockentity.SatelliteLauncherRenderer;
 import me.alexdevs.classicPeripherals.peripherals.ban.BanModem;
 import me.alexdevs.classicPeripherals.peripherals.crypto.full.CryptographicAcceleratorBlock;
 import me.alexdevs.classicPeripherals.peripherals.crypto.full.CryptographicAcceleratorBlockEntity;
@@ -46,15 +47,21 @@ import me.alexdevs.classicPeripherals.peripherals.satellite.dish.upgrades.Pocket
 import me.alexdevs.classicPeripherals.peripherals.satellite.dish.upgrades.TurtleSatellite;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlock;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlockEntity;
+import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.screen.SatelliteLauncherMenu;
 import me.alexdevs.classicPeripherals.peripherals.scanner.ScannerBlock;
 import me.alexdevs.classicPeripherals.peripherals.scanner.ScannerBlockEntity;
 import me.alexdevs.classicPeripherals.peripherals.scanner.screen.ScannerMenu;
 import me.alexdevs.classicPeripherals.platform.*;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -65,6 +72,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -80,6 +88,7 @@ public class ModRegistry {
     private static final Registrar<BlockEntityType<?>> BLOCK_ENTITIES = Services.REGISTRATION.create(Registries.BLOCK_ENTITY_TYPE, ClassicPeripherals.MOD_ID);
     private static final Registrar<MenuType<?>> MENUS = Services.REGISTRATION.create(Registries.MENU, ClassicPeripherals.MOD_ID);
     private static final Registrar<DataComponentType<?>> COMPONENTS = Services.REGISTRATION.create(Registries.DATA_COMPONENT_TYPE, ClassicPeripherals.MOD_ID);
+    private static final Registrar<SoundEvent> SOUNDS = Services.REGISTRATION.create(Registries.SOUND_EVENT, ClassicPeripherals.MOD_ID);
 
     public static final RegistrySupplier<CreativeModeTab> CREATIVE_TAB = Services.REGISTRATION.create(Registries.CREATIVE_MODE_TAB, ClassicPeripherals.MOD_ID)
             .register("classicperipherals", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
@@ -217,13 +226,17 @@ public class ModRegistry {
                 .mapColor(MapColor.STONE)
                 .isValidSpawn(Blocks::never)
                 .isRedstoneConductor(Blocks::never)
+                .noOcclusion()
         ));
 
         public static final RegistrySupplier<SatelliteDishBlock> SATELLITE_DISH = register("satellite_dish", () -> new SatelliteDishBlock(BlockBehaviour.Properties.of()
                 .strength(2.0F)
                 .mapColor(MapColor.STONE)
+                .noOcclusion()
                 .isValidSpawn(Blocks::never)
                 .isRedstoneConductor(Blocks::never)
+                .isSuffocating(Blocks::never)
+                .isViewBlocking(Blocks::never)
         ));
 
         private static <T extends Block> RegistrySupplier<T> register(String name, Supplier<T> block) {
@@ -395,6 +408,40 @@ public class ModRegistry {
                 MENUS.register("scanner",
                         () -> new MenuType<>(ScannerMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
+        public static final RegistrySupplier<MenuType<SatelliteLauncherMenu>> SATELLITE_LAUNCHER =
+                MENUS.register("satellite_launcher",
+                        () -> new MenuType<>(SatelliteLauncherMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+        static void initialize() {
+        }
+    }
+
+    public enum BlockEntityRenderers {
+        SATELLITE(TileEntities.SATELLITE_LAUNCHER.get(), SatelliteLauncherRenderer::new)
+        ;
+
+        public final BlockEntityType<? extends BlockEntity> type;
+        public final BlockEntityRendererProvider<? extends BlockEntity> provider;
+
+        <T extends BlockEntity> BlockEntityRenderers(BlockEntityType<? extends T> type, BlockEntityRendererProvider<T> renderProvider) {
+            this.type = type;
+            this.provider = renderProvider;
+        }
+
+        @SuppressWarnings("unchecked")
+        public <T extends BlockEntity> BlockEntityType<T> getType() {
+            return (BlockEntityType<T>) type;
+        }
+    }
+
+    public static class Sounds {
+        public static final RegistrySupplier<SoundEvent> SATELLITE_DESTROY = register("satellite_destroy");
+
+        private static RegistrySupplier<SoundEvent> register(String path) {
+            var id = ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, path);
+            return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(id));
+        }
+
         static void initialize() {
         }
     }
@@ -409,5 +456,6 @@ public class ModRegistry {
         LuaApis.initialize();
         Recipes.initialize();
         Screens.initialize();
+        Sounds.initialize();
     }
 }

@@ -9,6 +9,8 @@
     "classicperipherals:cryptographic_accelerator",
     "classicperipherals:cryptographic_accelerator_slim",
     "classicperipherals:scanner",
-    "classicperipherals:presence_sensor"
+    "classicperipherals:presence_sensor",
+    "classicperipherals:satellite_launcher",
+    "classicperipherals:satellite_dish"
   ]
 }

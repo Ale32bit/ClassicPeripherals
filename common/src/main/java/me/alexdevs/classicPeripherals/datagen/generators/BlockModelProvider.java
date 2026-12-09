@@ -3,10 +3,9 @@ package me.alexdevs.classicPeripherals.datagen.generators;
 import dan200.computercraft.api.ComputerCraftAPI;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
-import me.alexdevs.classicPeripherals.peripherals.crypto.slim.CryptographicAcceleratorSlimBlock;
 import me.alexdevs.classicPeripherals.peripherals.nfc.NfcReaderBlock;
 import me.alexdevs.classicPeripherals.peripherals.rfid.RfidScannerBlock;
-import me.alexdevs.classicPeripherals.peripherals.satellite.dish.SatelliteDishBlock;
+import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlock;
 import me.alexdevs.classicPeripherals.peripherals.scanner.ScannerBlock;
 import net.minecraft.data.models.BlockModelGenerators;
 import net.minecraft.data.models.blockstates.MultiVariantGenerator;
@@ -17,6 +16,7 @@ import net.minecraft.data.models.model.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.properties.Property;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -48,6 +48,10 @@ public class BlockModelProvider {
         generators.delegateItemModel(ModRegistry.Blocks.TOWER_SEGMENT.get(), getModelLocation(ModRegistry.Blocks.TOWER_SEGMENT.get()));
         generators.delegateItemModel(ModRegistry.Blocks.TOWER_HEAD.get(), getModelLocation(ModRegistry.Blocks.TOWER_HEAD.get(), "_off"));
         generators.delegateItemModel(ModRegistry.Blocks.ANTENNA.get(), getModelLocation(ModRegistry.Blocks.ANTENNA.get(), "_off"));
+        generators.delegateItemModel(ModRegistry.Blocks.SATELLITE_LAUNCHER.get(), getModelLocation(ModRegistry.Blocks.SATELLITE_LAUNCHER.get()));
+        generators.delegateItemModel(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR.get(), getModelLocation(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR.get()));
+
+        generators.createHorizontallyRotatedBlock(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR.get(), TexturedModel.ORIENTABLE);
 
         createNfcReaderModel(generators);
         createRfidScannerModel(generators);
@@ -56,8 +60,7 @@ public class BlockModelProvider {
         createPresenceSensorModel(generators);
         createSatelliteDishModel(generators);
 
-        generators.createHorizontallyRotatedBlock(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR.get(), TexturedModel.ORIENTABLE);
-        generators.delegateItemModel(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR.get(), getModelLocation(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR.get()));
+        createSatelliteLauncherBlockState(generators);
 
         registerTurtleUpgrade(generators, "block/turtle_radio", "block/turtle_radio_face");
         registerTurtleUpgrade(generators, "block/turtle_crypto", "block/turtle_crypto_face");
@@ -145,6 +148,15 @@ public class BlockModelProvider {
         generators.delegateItemModel(block, getModelLocation(block));
     }
 
+    private static void createSatelliteLauncherBlockState(BlockModelGenerators generators) {
+        var block = ModRegistry.Blocks.SATELLITE_LAUNCHER.get();
+        generators.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block)
+                        .with(PropertyDispatch.property(SatelliteLauncherBlock.STATE)
+                                .generate(state -> Variant.variant().with(VariantProperties.MODEL, getModelLocation(block)))
+                        )
+        );
+    }
+
     private static void registerTurtleUpgrade(BlockModelGenerators generators, String name, String texture) {
         TURTLE_UPGRADE_LEFT.create(
                 ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, name + "_left"),
@@ -169,5 +181,9 @@ public class BlockModelProvider {
         for (var value : property.getPossibleValues())
             dispatch.select(value, Variant.variant().with(VariantProperties.MODEL, makeModel.apply(value)));
         return dispatch;
+    }
+
+    private static ModelTemplate create(String blockModelLocation, TextureSlot... requiredSlots) {
+        return new ModelTemplate(Optional.of(ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "block/" + blockModelLocation)), Optional.empty(), requiredSlots);
     }
 }

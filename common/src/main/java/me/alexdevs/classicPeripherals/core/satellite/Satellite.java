@@ -97,6 +97,10 @@ public class Satellite extends SatelliteDevice {
         return position.getCenter();
     }
 
+    public BlockPos getBlockPos() {
+        return position;
+    }
+
     public void setPosition(BlockPos pos) {
         position = pos;
     }

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "state=empty": {
+      "model": "classicperipherals:block/satellite_launcher"
+    },
+    "state=launching": {
+      "model": "classicperipherals:block/satellite_launcher"
+    },
+    "state=loaded": {
+      "model": "classicperipherals:block/satellite_launcher"
+    }
+  }
+}

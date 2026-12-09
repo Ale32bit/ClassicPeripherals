@@ -1,0 +1,6 @@
+{
+  "satellite_destroy": {
+    "subtitle": "sound.classicperipherals.satellite_destroy",
+    "sounds": ["classicperipherals:satellite_destroy"]
+  }
+}

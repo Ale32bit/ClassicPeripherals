@@ -49,6 +49,8 @@ public class LanguageGenerator implements DataProvider {
         add("upgrade.satellite.adjective", "Satellite");
 
         add("tooltip.classicperipherals.enderModemNerf", "Classic Peripherals limits the Ender Modem to %.2fx the range of a Wireless Modem.");
+        add("sound.classicperipherals.satellite_destroy", "Satellite destruction");
+
     }
 
     private void add(String key, String value) {

@@ -19,7 +19,7 @@ public class SatelliteNetwork {
     private final ConcurrentHashMap<ServerLevel, Set<SatelliteDevice>> levels = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<ServerLevel, SatelliteNetworkStateManager> stateManagers = new ConcurrentHashMap<>();
 
-    private final ConcurrentHashMap<ServerLevel, Map<Point2i, Satellite>> satelliteMap = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<ServerLevel, ConcurrentHashMap<Point2i, Satellite>> satelliteMap = new ConcurrentHashMap<>();
 
     public void load(MinecraftServer server) {
         for (var level : server.getAllLevels()) {
@@ -32,6 +32,7 @@ public class SatelliteNetwork {
                 var satellite = new Satellite(this, satelliteState.uuid(), satelliteState.pos(), level, satelliteState.runtimeType());
                 satellite.setChannel(satelliteState.channel());
                 levelSatellites.add(satellite);
+                getMap(level).put(Point2i.of(satelliteState.pos()), satellite);
             });
         }
     }
@@ -55,7 +56,8 @@ public class SatelliteNetwork {
 
         if (satellite instanceof Satellite sat) {
             var satelliteState = toSatelliteState(sat);
-            getMap(satellite.getLevel()).remove(Point2i.of(satelliteState.pos()));
+            var map = getMap(satellite.getLevel());
+            map.remove(Point2i.of(satelliteState.pos()));
             var stateManager = getStateManager(satellite.getLevel());
             stateManager.getData().remove(satelliteState.pos());
             stateManager.setDirty();
@@ -67,27 +69,36 @@ public class SatelliteNetwork {
         return Optional.ofNullable(sat);
     }
 
+    public Optional<Satellite> getSatellite(ServerLevel level, UUID id) {
+        return getMap(level).values().stream()
+                .filter(s -> s.getUUID().equals(id))
+                .findFirst();
+    }
+
     public boolean hasSatellite(ServerLevel level, Point2i pos) {
         return getSatellite(level, pos).isPresent();
     }
 
     public int countChunkSatellites(ServerLevel level, ChunkPos pos) {
+        return getChunkSatellites(level, pos).size();
+    }
+
+    public List<Satellite> getChunkSatellites(ServerLevel level, ChunkPos pos) {
         var minX = pos.getMinBlockX();
         var minZ = pos.getMinBlockZ();
         var maxX = pos.getMaxBlockX();
         var maxZ = pos.getMaxBlockZ();
 
-        var count = 0;
+        var satellites = new ArrayList<Satellite>();
 
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
-                if (hasSatellite(level, new Point2i(x, z))) {
-                    count++;
-                }
+                var sat = getSatellite(level, new Point2i(x, z));
+                sat.ifPresent(satellites::add);
             }
         }
 
-        return count;
+        return satellites;
     }
 
     public List<Satellite> getSatellitesInRange(ServerLevel level, Point2i pos, int range) {
@@ -137,7 +148,7 @@ public class SatelliteNetwork {
         return levels.computeIfAbsent(level, l -> Collections.newSetFromMap(new ConcurrentHashMap<>()));
     }
 
-    private Map<Point2i, Satellite> getMap(ServerLevel level) {
+    private ConcurrentHashMap<Point2i, Satellite> getMap(ServerLevel level) {
         return satelliteMap.computeIfAbsent(level, l -> new ConcurrentHashMap<>());
     }
 
@@ -148,7 +159,7 @@ public class SatelliteNetwork {
     private SatelliteNetworkStateManager.SatelliteState toSatelliteState(Satellite satellite) {
         return new SatelliteNetworkStateManager.SatelliteState(
                 satellite.getUUID(),
-                toBlockPos(satellite.getPosition()),
+                satellite.getBlockPos(),
                 satellite.getRuntimeType(),
                 satellite.getChannel()
         );

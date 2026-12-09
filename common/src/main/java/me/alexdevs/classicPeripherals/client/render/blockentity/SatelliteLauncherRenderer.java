@@ -1,0 +1,52 @@
+package me.alexdevs.classicPeripherals.client.render.blockentity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import me.alexdevs.classicPeripherals.ClassicPeripherals;
+import me.alexdevs.classicPeripherals.client.render.blockentity.model.SatelliteModel;
+import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlock;
+import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlockEntity;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
+
+public class SatelliteLauncherRenderer implements BlockEntityRenderer<SatelliteLauncherBlockEntity> {
+    public static final Material SATELLITE_LOCATION = new Material(
+            TextureAtlas.LOCATION_BLOCKS,
+            ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "satellite")
+    );
+
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "textures/entity/satellite.png");
+
+    private final SatelliteModel model;
+
+    public SatelliteLauncherRenderer(BlockEntityRendererProvider.Context context) {
+        this.model = new SatelliteModel(context.bakeLayer(SatelliteModel.LAYER_LOCATION));
+    }
+
+    @Override
+    public void render(@NonNull SatelliteLauncherBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        if (blockEntity.getBlockState().getValue(SatelliteLauncherBlock.STATE) == SatelliteLauncherBlock.LauncherState.LOADED) {
+            poseStack.pushPose();
+            poseStack.translate(0.5, 1.25, 0.5);
+
+            var time = (blockEntity.time + partialTick) / (20f * 20); // 20 seconds = full rotation
+            var rot = time * Mth.PI * 2;
+
+            poseStack.mulPose(Axis.YP.rotation(-rot));
+
+            var light = LevelRenderer.getLightColor(blockEntity.getLevel(), blockEntity.getBlockPos().above());
+            var consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+            this.model.renderToBuffer(poseStack, consumer, light, packedOverlay, 0xFFFFFFFF);
+
+            poseStack.popPose();
+        }
+    }
+}

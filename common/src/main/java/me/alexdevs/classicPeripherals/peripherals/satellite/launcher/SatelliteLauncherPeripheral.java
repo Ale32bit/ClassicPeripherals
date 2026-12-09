@@ -9,6 +9,8 @@ import me.alexdevs.classicPeripherals.utils.LuaUtils;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.UUID;
+
 public class SatelliteLauncherPeripheral implements IPeripheral {
     private final SatelliteLauncherBlockEntity launcher;
 
@@ -68,5 +70,15 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
     @LuaFunction
     public final void setFirmware(String firmware) {
         // todo: implement runtime
+    }
+
+    @LuaFunction
+    public final boolean destroy(String uuid) throws LuaException {
+        try {
+            var id = UUID.fromString(uuid);
+            return launcher.destroy(id);
+        } catch (IllegalArgumentException e) {
+            throw new LuaException("Could not parse UUID");
+        }
     }
 }
