@@ -47,13 +47,9 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
     }
 
     @LuaFunction
-    public final void setMode(Satellite.RuntimeType type) {
-        launcher.setMode(type);
-    }
-
-    @LuaFunction
     public final String getMode() {
-        return launcher.getMode().name();
+        var mode = launcher.getMode();
+        return mode.map(Enum::name).orElse(null);
     }
 
     @LuaFunction
@@ -68,7 +64,10 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
     }
 
     @LuaFunction
-    public final void setFirmware(String firmware) {
+    public final void setFirmware(String firmware) throws LuaException {
+        if (launcher.getMode().isEmpty() || launcher.getMode().get() != Satellite.RuntimeType.cpu) {
+            throw new LuaException("Satellite is not CPU type");
+        }
         // todo: implement runtime
     }
 

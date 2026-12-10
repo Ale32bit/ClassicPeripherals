@@ -15,9 +15,11 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.NonNull;
 
 public class SatelliteLauncherRenderer implements BlockEntityRenderer<SatelliteLauncherBlockEntity> {
+    private static final RandomSource random = RandomSource.create();
     public static final Material SATELLITE_LOCATION = new Material(
             TextureAtlas.LOCATION_BLOCKS,
             ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "satellite")
@@ -32,17 +34,38 @@ public class SatelliteLauncherRenderer implements BlockEntityRenderer<SatelliteL
     }
 
     @Override
-    public void render(@NonNull SatelliteLauncherBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        if (blockEntity.getBlockState().getValue(SatelliteLauncherBlock.STATE) == SatelliteLauncherBlock.LauncherState.LOADED) {
+    public void render(@NonNull SatelliteLauncherBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        var isLaunching = be.getBlockState().getValue(SatelliteLauncherBlock.STATE) == SatelliteLauncherBlock.LauncherState.LAUNCHING;
+        if (be.getBlockState().getValue(SatelliteLauncherBlock.STATE) == SatelliteLauncherBlock.LauncherState.LOADED || isLaunching) {
             poseStack.pushPose();
-            poseStack.translate(0.5, 1.25, 0.5);
 
-            var time = (blockEntity.time + partialTick) / (20f * 20); // 20 seconds = full rotation
-            var rot = time * Mth.PI * 2;
+            float time = (be.time + partialTick); // 20 seconds = full rotation
+            float launchTime = be.launchTime + partialTick;
+            float s = launchTime / 20f;
+
+            var y = 1.25 + (Mth.sin((time / (20 * 2)) * Mth.PI * 2) * 0.1);
+            var x = 0d;
+            var z = 0d;
+            var scale = 1f;
+
+            if (isLaunching) {
+                scale += Math.max(s / 0.95f, 1) / 2;
+
+                y += SatelliteLauncherBlockEntity.getRocketY(s);
+                x += 0.4 + random.nextDouble() * 0.2;
+                z += 0.4 + random.nextDouble() * 0.2;
+            } else {
+                x = z = 0.5;
+            }
+
+            var rot = time / (20f * 20f) * Mth.PI * 2;
+
+            poseStack.translate(x, y, z);
+            poseStack.scale(scale, scale, scale);
 
             poseStack.mulPose(Axis.YP.rotation(-rot));
 
-            var light = LevelRenderer.getLightColor(blockEntity.getLevel(), blockEntity.getBlockPos().above());
+            var light = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above());
             var consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
             this.model.renderToBuffer(poseStack, consumer, light, packedOverlay, 0xFFFFFFFF);
 

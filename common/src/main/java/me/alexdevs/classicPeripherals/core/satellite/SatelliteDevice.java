@@ -31,6 +31,10 @@ public abstract class SatelliteDevice {
 
     public abstract ServerLevel getLevel();
 
+    public SatelliteNetwork getNetwork() {
+        return network;
+    }
+
     public int getChannel() {
         return channel;
     }

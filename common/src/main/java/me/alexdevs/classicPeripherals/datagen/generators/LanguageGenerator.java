@@ -42,6 +42,9 @@ public class LanguageGenerator implements DataProvider {
         add(ModRegistry.Blocks.PRESENCE_SENSOR.get(), "Presence Sensor");
         add(ModRegistry.Blocks.SATELLITE_LAUNCHER.get(), "Satellite Launcher");
         add(ModRegistry.Blocks.SATELLITE_DISH.get(), "Satellite Dish");
+        add(ModRegistry.Items.RELAY_SATELLITE.get(), "Relay Satellite");
+        add(ModRegistry.Items.GPS_SATELLITE.get(), "GPS Satellite");
+        add(ModRegistry.Items.CPU_SATELLITE.get(), "CPU Satellite");
 
         add("upgrade.radio.adjective", "Radio");
         add("upgrade.crypto.adjective", "Crypto");
@@ -50,6 +53,7 @@ public class LanguageGenerator implements DataProvider {
 
         add("tooltip.classicperipherals.enderModemNerf", "Classic Peripherals limits the Ender Modem to %.2fx the range of a Wireless Modem.");
         add("sound.classicperipherals.satellite_destroy", "Satellite destruction");
+        add("sound.classicperipherals.satellite_launch", "Satellite launch");
 
     }
 

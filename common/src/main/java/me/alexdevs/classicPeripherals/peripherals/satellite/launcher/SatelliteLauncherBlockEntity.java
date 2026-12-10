@@ -3,13 +3,18 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.launcher;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.core.satellite.Satellite;
+import me.alexdevs.classicPeripherals.peripherals.satellite.SatelliteItem;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.screen.SatelliteLauncherMenu;
 import me.alexdevs.classicPeripherals.utils.Point2i;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -41,7 +46,6 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
 
     public int time = 0;
 
-    private Satellite.RuntimeType runtimeType = Satellite.RuntimeType.relay;
     private int channel = 0;
 
     // gunpowder
@@ -53,6 +57,10 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
     // satellite item
     private ItemStack satelliteStack = ItemStack.EMPTY;
 
+    private boolean launching = false;
+    public int launchTime = 0;
+    private Satellite launchingSat = null;
+
     public SatelliteLauncherBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModRegistry.TileEntities.SATELLITE_LAUNCHER.get(), pos, blockState);
     }
@@ -63,6 +71,64 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
 
     public static void satelliteAnimationTick(Level level, BlockPos pos, BlockState state, SatelliteLauncherBlockEntity be) {
         be.time++;
+
+        if (be.launching) {
+            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5, pos.getY() + getRocketY(be.launchTime / 20d) - 0.5, pos.getZ() + 0.5, 0, -1, 0);
+            level.addParticle(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + getRocketY(be.launchTime / 20d) - 0.5, pos.getZ() + 0.5, 0, 0, 0);
+
+            if (be.launchTime / 20d > 0.95) {
+                level.addParticle(ParticleTypes.EXPLOSION, pos.getX() + 0.5, pos.getY() + getRocketY(be.launchTime / 20d) - 0.5, pos.getZ() + 0.5, 0, 0, 0);
+            }
+
+
+            be.launchTime++;
+        }
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, SatelliteLauncherBlockEntity be) {
+        if (be.getBlockState().getValue(SatelliteLauncherBlock.STATE) == SatelliteLauncherBlock.LauncherState.LAUNCHING && !be.launching) {
+            be.updateState();
+        }
+
+        if (be.launching) {
+            if (be.launchingSat == null) {
+                be.launching = false;
+                return;
+            }
+
+            if (be.launchTime > 20 * 10) {
+                be.launchingSat.setRunning(true);
+                be.launching = false;
+                be.launchingSat = null;
+                be.updateState();
+            } else {
+                be.markUpdated();
+            }
+
+            be.launchTime++;
+        }
+    }
+
+    public static double getRocketY(double time) {
+        var boom = 0.95d;
+
+        if (time <= boom) {
+            return Math.sin(0.9 * Math.PI * time) * 2;
+        } else {
+            return 64 * time - 64 * boom + 0.879;
+        }
+
+//        var y = Math.sin(0.9 * Math.PI * time) * 2;
+//        if (time >= boom) {
+//            return y + Math.pow(8, time) - 1;
+//        }
+//        return y;
+        //return Math.pow(2, 1.1 * (time / 20f)) - 1;
+    }
+
+
+    public boolean isLaunching() {
+        return launching && launchingSat != null;
     }
 
     private float getFuelPercentage() {
@@ -109,10 +175,26 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
 
         var uuid = UUID.randomUUID();
 
+        if (!(satelliteStack.getItem() instanceof SatelliteItem satItem)) {
+            return Optional.empty();
+        }
+
+        fuelStack.setCount(0);
+        rocketStack.shrink(1);
+        satelliteStack.shrink(1);
+
         var network = ClassicPeripherals.getSatelliteNetwork();
-        var satellite = new Satellite(network, uuid, new BlockPos(x, y, z), (ServerLevel) this.getLevel(), runtimeType);
+        var satellite = new Satellite(network, uuid, new BlockPos(x, y, z), (ServerLevel) this.getLevel(), satItem.getType());
         satellite.setChannel(channel);
-        network.addSatellite(satellite);
+        satellite.setRunning(false);
+        //network.addSatellite(satellite); todo
+        launchingSat = satellite;
+
+        launching = true;
+        launchTime = 0;
+        markUpdated();
+
+        level.playSound(null, getBlockPos().above(), ModRegistry.Sounds.SATELLITE_LAUNCH.get(), SoundSource.BLOCKS, 1, 1);
 
         return Optional.of(uuid);
     }
@@ -122,8 +204,12 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
             return false;
         }
 
+        if (launching) {
+            return false;
+        }
+
         if (satelliteStack.isEmpty()) {
-            //return false;
+            return false;
         }
 
         if (getRocketPowerPercentage() == 0 || getFuelPercentage() == 0) {
@@ -145,12 +231,16 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         return satsInRange.isEmpty();
     }
 
-    public void setMode(Satellite.RuntimeType type) {
-        runtimeType = type;
-    }
+    public Optional<Satellite.RuntimeType> getMode() {
+        if (satelliteStack.isEmpty()) {
+            return Optional.empty();
+        }
 
-    public Satellite.RuntimeType getMode() {
-        return runtimeType;
+        if (!(satelliteStack.getItem() instanceof SatelliteItem sat)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(sat.getType());
     }
 
     public void setChannel(int channel) {
@@ -178,11 +268,48 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
             return false;
         }
 
-        network.removeSatellite(satellite.get());
-        level.playSound(null, satellite.get().getBlockPos(), ModRegistry.Sounds.SATELLITE_DESTROY.get(), SoundSource.BLOCKS, 10000.0F, 0.5F + level.random.nextFloat() * 0.2F);
+        satellite.get().destroy();
 
         return true;
 
+    }
+
+    private void markUpdated() {
+        setChanged();
+        getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
+    }
+
+    private void updateState() {
+        var state = getBlockState();
+
+        if (launching) {
+            state = state.setValue(SatelliteLauncherBlock.STATE, SatelliteLauncherBlock.LauncherState.LAUNCHING);
+        } else if (!satelliteStack.isEmpty()) {
+            state = state.setValue(SatelliteLauncherBlock.STATE, SatelliteLauncherBlock.LauncherState.LOADED);
+        } else {
+            state = state.setValue(SatelliteLauncherBlock.STATE, SatelliteLauncherBlock.LauncherState.EMPTY);
+        }
+
+        getLevel().setBlockAndUpdate(getBlockPos(), state);
+    }
+
+    @Override
+    public void setChanged() {
+        if (getLevel() != null && !getLevel().isClientSide) {
+            updateState();
+        }
+
+        super.setChanged();
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this, ((be, registry) -> {
+            var nbt = new CompoundTag();
+            nbt.putBoolean("Launching", launching);
+            nbt.putInt("LaunchTime", launchTime);
+            return nbt;
+        }));
     }
 
     @Override
@@ -248,6 +375,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
             case 1 -> satelliteStack = stack;
             case 2 -> rocketStack = stack;
         }
+        setChanged();
     }
 
     @Override
@@ -270,7 +398,6 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
 
     @Override
     protected void saveAdditional(@NonNull CompoundTag nbt, HolderLookup.@NonNull Provider registries) {
-        super.saveAdditional(nbt, registries);
         if (!fuelStack.isEmpty()) {
             nbt.put("FuelItem", fuelStack.save(registries));
         }
@@ -286,10 +413,21 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
 
     @Override
     protected void loadAdditional(@NonNull CompoundTag nbt, HolderLookup.@NonNull Provider registries) {
-        super.loadAdditional(nbt, registries);
+        if (nbt.contains("FuelItem")) {
+            fuelStack = ItemStack.parse(registries, nbt.getCompound("FuelItem")).orElse(ItemStack.EMPTY);
+        }
 
-        fuelStack = ItemStack.parse(registries, nbt.getCompound("FuelItem")).orElse(ItemStack.EMPTY);
-        satelliteStack = ItemStack.parse(registries, nbt.getCompound("SatelliteItem")).orElse(ItemStack.EMPTY);
-        rocketStack = ItemStack.parse(registries, nbt.getCompound("RocketItem")).orElse(ItemStack.EMPTY);
+        if (nbt.contains("SatelliteItem")) {
+            satelliteStack = ItemStack.parse(registries, nbt.getCompound("SatelliteItem")).orElse(ItemStack.EMPTY);
+        }
+
+        if (nbt.contains("RocketItem")) {
+            rocketStack = ItemStack.parse(registries, nbt.getCompound("RocketItem")).orElse(ItemStack.EMPTY);
+        }
+
+        if (nbt.contains("Launching")) {
+            launching = nbt.getBoolean("Launching");
+            launchTime = nbt.getInt("LaunchTime");
+        }
     }
 }

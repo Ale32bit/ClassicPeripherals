@@ -1,7 +1,10 @@
 package me.alexdevs.classicPeripherals.core.satellite;
 
+import me.alexdevs.classicPeripherals.ModRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
@@ -10,6 +13,7 @@ import java.util.UUID;
 
 public class Satellite extends SatelliteDevice {
     public static final int MAX_DATA_QUEUE_SIZE = 255;
+    private final static RandomSource random = RandomSource.create();
 
     public enum RuntimeType {
         relay("relay", true),
@@ -31,6 +35,10 @@ public class Satellite extends SatelliteDevice {
     private final UUID uuid;
     private BlockPos position;
     private final ServerLevel level;
+    private boolean destructionPending = false;
+    private boolean destroyed = false;
+    private int destructionTime = 0;
+    private boolean running = true;
 
     public Satellite(SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level, RuntimeType runtimeType) {
         super(network, SatelliteType.SATELLITE);
@@ -55,6 +63,20 @@ public class Satellite extends SatelliteDevice {
 
     @Override
     public void tick(ServerLevel level) {
+        if (destroyed || !running) {
+            return;
+        }
+
+        if (destructionPending) {
+            if (destructionTime <= 0) {
+                destroyed = true;
+                network.removeSatellite(this);
+                level.playSound(null, position, ModRegistry.Sounds.SATELLITE_DESTROY.get(), SoundSource.BLOCKS, 10000.0F, 0.5F + random.nextFloat() * 0.2F);
+            }
+            destructionTime--;
+            return;
+        }
+
         switch (runtimeType) {
             case relay:
                 while (!dataQueue.isEmpty()) {
@@ -80,6 +102,10 @@ public class Satellite extends SatelliteDevice {
 
     @Override
     public void onDataReceived(String data, SatelliteDevice source) {
+        if (destroyed || !running) {
+            return;
+        }
+
         if (runtimeType.canReceive) {
             if (dataQueue.size() < MAX_DATA_QUEUE_SIZE) {
                 dataQueue.add(data);
@@ -105,9 +131,22 @@ public class Satellite extends SatelliteDevice {
         position = pos;
     }
 
+    public void setRunning(boolean running) {
+        this.running = running;
+    }
+
     @Override
     public ServerLevel getLevel() {
         return level;
+    }
+
+    public void destroy() {
+        destructionPending = true;
+        // funny sound calculation or something
+        var altitude = position.getY();
+        var speedSound = 343f;
+
+        destructionTime = (int) (altitude / speedSound * 20);
     }
 
     @Override

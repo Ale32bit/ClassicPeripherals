@@ -13,6 +13,7 @@ import dan200.computercraft.shared.pocket.items.PocketComputerItem;
 import dan200.computercraft.shared.turtle.items.TurtleItem;
 import dan200.computercraft.shared.util.DataComponentUtil;
 import me.alexdevs.classicPeripherals.client.render.blockentity.SatelliteLauncherRenderer;
+import me.alexdevs.classicPeripherals.core.satellite.Satellite;
 import me.alexdevs.classicPeripherals.peripherals.ban.BanModem;
 import me.alexdevs.classicPeripherals.peripherals.crypto.full.CryptographicAcceleratorBlock;
 import me.alexdevs.classicPeripherals.peripherals.crypto.full.CryptographicAcceleratorBlockEntity;
@@ -41,6 +42,7 @@ import me.alexdevs.classicPeripherals.peripherals.rfid.item.RfidBadgeItem;
 import me.alexdevs.classicPeripherals.peripherals.rfid.item.RfidBadgeRecipe;
 import me.alexdevs.classicPeripherals.peripherals.rfid.upgrades.PocketRfid;
 import me.alexdevs.classicPeripherals.peripherals.rfid.upgrades.TurtleRfid;
+import me.alexdevs.classicPeripherals.peripherals.satellite.SatelliteItem;
 import me.alexdevs.classicPeripherals.peripherals.satellite.dish.SatelliteDishBlock;
 import me.alexdevs.classicPeripherals.peripherals.satellite.dish.SatelliteDishBlockEntity;
 import me.alexdevs.classicPeripherals.peripherals.satellite.dish.upgrades.PocketSatellite;
@@ -53,10 +55,8 @@ import me.alexdevs.classicPeripherals.peripherals.scanner.ScannerBlockEntity;
 import me.alexdevs.classicPeripherals.peripherals.scanner.screen.ScannerMenu;
 import me.alexdevs.classicPeripherals.platform.*;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -68,6 +68,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.BlockGetter;
@@ -110,6 +111,10 @@ public class ModRegistry {
                         if (Services.PLATFORM.isDevelopmentEnvironment()) {
                             entries.accept(Blocks.SATELLITE_LAUNCHER.get());
                             entries.accept(Blocks.SATELLITE_DISH.get());
+
+                            entries.accept(Items.RELAY_SATELLITE.get());
+                            entries.accept(Items.GPS_SATELLITE.get());
+                            entries.accept(Items.CPU_SATELLITE.get());
                         }
 
                         addTurtle(entries, dan200.computercraft.shared.ModRegistry.Items.TURTLE_NORMAL.get(), context.holders());
@@ -266,6 +271,21 @@ public class ModRegistry {
                 .stacksTo(1)
         ));
 
+        public static final RegistrySupplier<SatelliteItem> RELAY_SATELLITE = register("satellite_relay", () -> new SatelliteItem(Satellite.RuntimeType.relay, new Item.Properties()
+                .stacksTo(1)
+                .rarity(Rarity.RARE)
+        ));
+
+        public static final RegistrySupplier<SatelliteItem> GPS_SATELLITE = register("satellite_gps", () -> new SatelliteItem(Satellite.RuntimeType.gps, new Item.Properties()
+                .stacksTo(1)
+                .rarity(Rarity.RARE)
+        ));
+
+        public static final RegistrySupplier<SatelliteItem> CPU_SATELLITE = register("satellite_cpu", () -> new SatelliteItem(Satellite.RuntimeType.cpu, new Item.Properties()
+                .stacksTo(1)
+                .rarity(Rarity.RARE)
+        ));
+
         public static <T extends Item> RegistrySupplier<T> register(String name, Supplier<T> item) {
             return ITEMS.register(name, item);
         }
@@ -417,8 +437,7 @@ public class ModRegistry {
     }
 
     public enum BlockEntityRenderers {
-        SATELLITE(TileEntities.SATELLITE_LAUNCHER.get(), SatelliteLauncherRenderer::new)
-        ;
+        SATELLITE(TileEntities.SATELLITE_LAUNCHER.get(), SatelliteLauncherRenderer::new);
 
         public final BlockEntityType<? extends BlockEntity> type;
         public final BlockEntityRendererProvider<? extends BlockEntity> provider;
@@ -436,6 +455,7 @@ public class ModRegistry {
 
     public static class Sounds {
         public static final RegistrySupplier<SoundEvent> SATELLITE_DESTROY = register("satellite_destroy");
+        public static final RegistrySupplier<SoundEvent> SATELLITE_LAUNCH = register("satellite_launch");
 
         private static RegistrySupplier<SoundEvent> register(String path) {
             var id = ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, path);

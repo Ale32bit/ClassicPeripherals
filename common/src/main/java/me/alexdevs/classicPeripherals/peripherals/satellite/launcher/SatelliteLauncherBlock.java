@@ -2,7 +2,6 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.launcher;
 
 import com.mojang.serialization.MapCodec;
 import me.alexdevs.classicPeripherals.ModRegistry;
-import me.alexdevs.classicPeripherals.peripherals.scanner.ScannerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Containers;
@@ -31,9 +30,11 @@ public class SatelliteLauncherBlock extends BaseEntityBlock {
         ;
 
         private final String name;
+
         LauncherState(String name) {
             this.name = name;
         }
+
         @Override
         public @NonNull String getSerializedName() {
             return name;
@@ -71,7 +72,9 @@ public class SatelliteLauncherBlock extends BaseEntityBlock {
 
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, @NonNull BlockState state, @NonNull BlockEntityType<T> type) {
-        return level.isClientSide() ? createTickerHelper(type, ModRegistry.TileEntities.SATELLITE_LAUNCHER.get(), SatelliteLauncherBlockEntity::satelliteAnimationTick) : null;
+        return level.isClientSide()
+                ? createTickerHelper(type, ModRegistry.TileEntities.SATELLITE_LAUNCHER.get(), SatelliteLauncherBlockEntity::satelliteAnimationTick)
+                : createTickerHelper(type, ModRegistry.TileEntities.SATELLITE_LAUNCHER.get(), SatelliteLauncherBlockEntity::tick);
     }
 
     @Nullable

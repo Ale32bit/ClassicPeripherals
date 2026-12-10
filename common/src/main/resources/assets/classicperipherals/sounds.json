@@ -2,5 +2,9 @@
   "satellite_destroy": {
     "subtitle": "sound.classicperipherals.satellite_destroy",
     "sounds": ["classicperipherals:satellite_destroy"]
+  },
+  "satellite_launch": {
+    "subtitle": "sound.classicperipherals.satellite_launch",
+    "sounds": ["classicperipherals:satellite_launch"]
   }
 }

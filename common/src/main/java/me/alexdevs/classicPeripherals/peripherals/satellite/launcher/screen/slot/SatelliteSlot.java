@@ -1,5 +1,6 @@
 package me.alexdevs.classicPeripherals.peripherals.satellite.launcher.screen.slot;
 
+import me.alexdevs.classicPeripherals.peripherals.satellite.SatelliteItem;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +16,6 @@ public class SatelliteSlot extends Slot {
     }
 
     public static boolean isAllowed(ItemStack stack) {
-        return true;
-        //return stack.getItem() instanceof SatelliteItem it does not exist yet tho
+        return stack.getItem() instanceof SatelliteItem;
     }
 }
