@@ -37,6 +37,24 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuProvider, Container {
+    public enum ReadyResult {
+        CLIENT_SIDE("client_side"),
+        LAUNCHING("launching"),
+        EMPTY("empty"),
+        NO_FUEL("no_fuel"),
+        OBSTRUCTED("obstructed"),
+        OCCUPIED("occupied"),
+        CROWDED("crowded"),
+        READY("ready"),
+        ;
+
+        public final String code;
+
+        ReadyResult(String code) {
+            this.code = code;
+        }
+    }
+
     public final static int MIN_HEIGHT = 3000;
     public final static int MAX_HEIGHT = 6000;
 
@@ -165,7 +183,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
             return Optional.empty();
         }
 
-        if (!isReady()) {
+        if (isReady() != ReadyResult.READY) {
             return Optional.empty();
         }
 
@@ -187,7 +205,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         var satellite = new Satellite(network, uuid, new BlockPos(x, y, z), (ServerLevel) this.getLevel(), satItem.getType());
         satellite.setChannel(channel);
         satellite.setRunning(false);
-        //network.addSatellite(satellite); todo
+        network.addSatellite(satellite);
         launchingSat = satellite;
 
         launching = true;
@@ -199,36 +217,40 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         return Optional.of(uuid);
     }
 
-    public boolean isReady() {
+    public ReadyResult isReady() {
         if (getLevel().isClientSide()) {
-            return false;
+            return ReadyResult.CLIENT_SIDE;
         }
 
         if (launching) {
-            return false;
+            return ReadyResult.LAUNCHING;
         }
 
         if (satelliteStack.isEmpty()) {
-            return false;
+            return ReadyResult.EMPTY;
         }
 
         if (getRocketPowerPercentage() == 0 || getFuelPercentage() == 0) {
-            return false;
+            return ReadyResult.NO_FUEL;
         }
 
         if (!this.getLevel().canSeeSky(this.getBlockPos().above())) {
-            return false;
+            return ReadyResult.OBSTRUCTED;
         }
 
         var network = ClassicPeripherals.getSatelliteNetwork();
 
         if (network.hasSatellite((ServerLevel) getLevel(), Point2i.of(this.getBlockPos()))) {
-            return false;
+            return ReadyResult.OCCUPIED;
         }
 
         var satsInRange = network.getSatellitesInRange((ServerLevel) getLevel(), Point2i.of(this.getBlockPos()), 8);
 
-        return satsInRange.isEmpty();
+        if (!satsInRange.isEmpty()) {
+            return ReadyResult.CROWDED;
+        }
+
+        return ReadyResult.READY;
     }
 
     public Optional<Satellite.RuntimeType> getMode() {

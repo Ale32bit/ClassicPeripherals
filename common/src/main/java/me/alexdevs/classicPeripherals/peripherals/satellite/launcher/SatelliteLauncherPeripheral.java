@@ -2,6 +2,7 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.launcher;
 
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
+import dan200.computercraft.api.lua.MethodResult;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import me.alexdevs.classicPeripherals.core.satellite.Satellite;
 import me.alexdevs.classicPeripherals.core.satellite.SatelliteNetwork;
@@ -30,7 +31,7 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
 
     @LuaFunction(mainThread = true)
     public final String launch() throws LuaException {
-        if (!launcher.isReady()) {
+        if (launcher.isReady() != SatelliteLauncherBlockEntity.ReadyResult.READY) {
             throw new LuaException("Satellite launcher is not ready.");
         }
 
@@ -42,8 +43,12 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
     }
 
     @LuaFunction
-    public final boolean isReady() {
-        return launcher.isReady();
+    public final MethodResult isReady() {
+        var result = launcher.isReady();
+        return MethodResult.of(
+                result == SatelliteLauncherBlockEntity.ReadyResult.READY,
+                result.code
+        );
     }
 
     @LuaFunction
