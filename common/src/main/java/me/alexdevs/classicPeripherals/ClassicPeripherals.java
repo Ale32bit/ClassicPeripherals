@@ -1,5 +1,7 @@
 package me.alexdevs.classicPeripherals;
 
+import com.mojang.brigadier.CommandDispatcher;
+import me.alexdevs.classicPeripherals.command.ClassicPeripheralsCommand;
 import me.alexdevs.classicPeripherals.core.RadioNetwork;
 import me.alexdevs.classicPeripherals.core.StateSaverAndLoader;
 import me.alexdevs.classicPeripherals.core.satellite.SatelliteNetwork;
@@ -7,6 +9,9 @@ import me.alexdevs.classicPeripherals.network.S2CConfigurationPayload;
 import me.alexdevs.classicPeripherals.peripherals.nfc.luaApi.PocketNfcAccess;
 import me.alexdevs.classicPeripherals.platform.Services;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -97,5 +102,9 @@ public class ClassicPeripherals {
                 satelliteNetwork.tick(serverLevel);
             }
         }
+    }
+
+    public static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context, Commands.CommandSelection environment) {
+        ClassicPeripheralsCommand.register(dispatcher, context, environment);
     }
 }

@@ -26,14 +26,9 @@ public class SatelliteModel extends Model {
         PartDefinition partdefinition = meshdefinition.getRoot();
 
         PartDefinition main = partdefinition.addOrReplaceChild("main", CubeListBuilder.create()
-                        .texOffs(0, 0)
-                        .addBox(-3.0F, -2.0F, -4.0F, 6.0F, 3.0F, 8.0F, new CubeDeformation(0.0F))
-
-                        .texOffs(0, 11)
-                        .addBox(-12.0F, -1.0F, -3.0F, 9.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
-
-                        .texOffs(0, 18)
-                        .addBox(3.0F, -1.0F, -3.0F, 9.0F, 1.0F, 6.0F, new CubeDeformation(0.0F)),
+                        .texOffs(0, 0).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 3.0F, 8.0F, new CubeDeformation(0.0F))
+                        .texOffs(0, 11).addBox(-12.0F, -2.0F, -3.0F, 9.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                        .texOffs(0, 18).addBox(3.0F, -2.0F, -3.0F, 9.0F, 1.0F, 6.0F, new CubeDeformation(0.0F)),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 32, 32);

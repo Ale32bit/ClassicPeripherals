@@ -1,0 +1,106 @@
+package me.alexdevs.classicPeripherals.command;
+
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.CommandNode;
+import me.alexdevs.classicPeripherals.ClassicPeripherals;
+import me.alexdevs.classicPeripherals.core.satellite.Satellite;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerLevel;
+
+import java.util.List;
+import java.util.UUID;
+
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
+
+public class SatelliteSubCommand {
+    public static CommandNode<CommandSourceStack> register() {
+        return Commands.literal("satellite")
+                .requires(source -> source.hasPermission(2))
+                .then(literal("list")
+                        .then(literal("chunk")
+                                .executes(context -> executeList(context, true)))
+                        .executes(context -> executeList(context, false))
+                )
+                .then(literal("destroy")
+                        .then(argument("uuid", UuidArgument.uuid())
+                                .then(argument("dimension", DimensionArgument.dimension())
+                                        .executes(context -> executeDestroy(context, UuidArgument.getUuid(context, "uuid"), DimensionArgument.getDimension(context, "dimension"))))
+                                .executes(context -> executeDestroy(context, UuidArgument.getUuid(context, "uuid"), null)))
+                )
+
+                .build();
+    }
+
+    private static int executeList(CommandContext<CommandSourceStack> context, boolean chunk) throws CommandSyntaxException {
+        var source = context.getSource();
+        var network = ClassicPeripherals.getSatelliteNetwork();
+        if (network == null) {
+            source.sendFailure(Component.literal("Satellite network is not ready!"));
+            return 0;
+        }
+
+        List<Satellite> satellites;
+        if (chunk) {
+            var player = source.getPlayerOrException();
+            var chunkPos = player.chunkPosition();
+            satellites = network.getChunkSatellites(source.getLevel(), chunkPos);
+        } else {
+            satellites = network.getLevelSatellites(source.getLevel());
+        }
+
+        var output = Component.literal("Satellites");
+        for (var satellite : satellites) {
+            output = output.append("\n").append(getSatelliteInfo(satellite));
+        }
+
+        final var finalOutput = output;
+        source.sendSuccess(() -> finalOutput, false);
+
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int executeDestroy(CommandContext<CommandSourceStack> context, UUID uuid, ServerLevel dimension) {
+        var source = context.getSource();
+        if (dimension == null) {
+            dimension = source.getLevel();
+        }
+        var network = ClassicPeripherals.getSatelliteNetwork();
+        if (network == null) {
+            source.sendFailure(Component.literal("Satellite network is not ready!"));
+            return 0;
+        }
+
+        var satellite = network.getSatellite(dimension, uuid);
+        if (satellite.isEmpty()) {
+            source.sendFailure(Component.literal("Satellite not found!"));
+            return 0;
+        }
+
+        satellite.get().destroy(true);
+        source.sendSuccess(() -> Component.literal("Satellite removed!"), true);
+
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static MutableComponent getSatelliteInfo(Satellite satellite) {
+        var blockPos = satellite.getBlockPos();
+        var pos = String.format("%d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        var uuid = satellite.getUUID().toString();
+        return Component.empty()
+                .append(Component.literal(String.format("[%s]", pos)).withStyle(Style.EMPTY.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, pos))))
+                .append(" ")
+                .append(Component.literal(uuid).withStyle(Style.EMPTY.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, uuid))))
+                .append(" ")
+                .append(satellite.getRuntimeType().toString());
+    }
+}

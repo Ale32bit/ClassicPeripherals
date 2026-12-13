@@ -113,6 +113,11 @@ public class SatelliteNetwork {
         return list;
     }
 
+    public List<Satellite> getLevelSatellites(ServerLevel level) {
+        var map = getMap(level);
+        return map.values().stream().toList();
+    }
+
     public void tick(ServerLevel level) {
         var satellites = getSatellites(level);
         satellites.forEach(satellite -> satellite.tick(level));

@@ -21,6 +21,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
@@ -41,7 +42,12 @@ public class ClassicPeripheralsNeoForge {
         modBus.addListener(this::onGatherData);
         modBus.addListener(this::registerPayload);
 
+        NeoForge.EVENT_BUS.addListener(this::onServerStarting);
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(this::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(this::onServerTick);
+        NeoForge.EVENT_BUS.addListener(this::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(this::onCommandRegistration);
 
         if (FMLEnvironment.dist.isClient()) {
             new ClassicPeripheralsClientNeoForge(modBus);
@@ -118,5 +124,9 @@ public class ClassicPeripheralsNeoForge {
 
     private void onLevelTick(LevelTickEvent.Pre event) {
         ClassicPeripherals.levelTick(event.getLevel());
+    }
+
+    private void onCommandRegistration(RegisterCommandsEvent event) {
+        ClassicPeripherals.registerCommand(event.getDispatcher(), event.getBuildContext(), event.getCommandSelection());
     }
 }

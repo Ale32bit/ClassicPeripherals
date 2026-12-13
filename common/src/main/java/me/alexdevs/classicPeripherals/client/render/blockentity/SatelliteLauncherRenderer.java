@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.client.render.blockentity.model.SatelliteModel;
+import me.alexdevs.classicPeripherals.core.satellite.Satellite;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlock;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlockEntity;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -11,8 +12,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -30,8 +29,9 @@ public class SatelliteLauncherRenderer implements BlockEntityRenderer<SatelliteL
 
     @Override
     public void render(@NonNull SatelliteLauncherBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        var isLoaded = be.getBlockState().getValue(SatelliteLauncherBlock.STATE) == SatelliteLauncherBlock.LauncherState.LOADED;
         var isLaunching = be.getBlockState().getValue(SatelliteLauncherBlock.STATE) == SatelliteLauncherBlock.LauncherState.LAUNCHING;
-        if (be.getBlockState().getValue(SatelliteLauncherBlock.STATE) == SatelliteLauncherBlock.LauncherState.LOADED || isLaunching) {
+        if ((isLoaded || isLaunching)) {
             poseStack.pushPose();
 
             float time = (be.time + partialTick); // 20 seconds = full rotation
@@ -59,12 +59,17 @@ public class SatelliteLauncherRenderer implements BlockEntityRenderer<SatelliteL
             poseStack.scale(scale, scale, scale);
 
             poseStack.mulPose(Axis.YP.rotation(-rot));
+            poseStack.mulPose(Axis.ZP.rotation(Mth.PI));
 
             var light = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above());
-            var consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+            var consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(getTexture(be.satelliteType)));
             this.model.renderToBuffer(poseStack, consumer, light, packedOverlay, 0xFFFFFFFF);
 
             poseStack.popPose();
         }
+    }
+
+    private static ResourceLocation getTexture(String type) {
+        return ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "textures/entity/satellite_" + type + ".png");
     }
 }

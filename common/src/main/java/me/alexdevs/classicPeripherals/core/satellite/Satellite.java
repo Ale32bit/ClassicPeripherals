@@ -140,8 +140,12 @@ public class Satellite extends SatelliteDevice {
         return level;
     }
 
-    public void destroy() {
+    public void destroy(boolean instant) {
         destructionPending = true;
+        if (instant) {
+            destructionTime = 0;
+            return;
+        }
         // funny sound calculation or something
         var altitude = position.getY();
         var speedSound = 343f;

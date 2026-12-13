@@ -11,6 +11,7 @@ import me.alexdevs.classicPeripherals.platform.UpgradeRegistrar;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -58,5 +59,7 @@ public class ClassicPeripheralsFabric implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             sender.sendPacket(ClassicPeripherals.getConfigurationPayload());
         });
+
+        CommandRegistrationCallback.EVENT.register(ClassicPeripherals::registerCommand);
     }
 }

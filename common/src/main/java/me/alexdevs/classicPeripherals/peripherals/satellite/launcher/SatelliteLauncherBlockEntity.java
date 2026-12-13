@@ -77,6 +77,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
 
     private boolean launching = false;
     public int launchTime = 0;
+    public String satelliteType = null;
     private Satellite launchingSat = null;
 
     public SatelliteLauncherBlockEntity(BlockPos pos, BlockState blockState) {
@@ -290,7 +291,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
             return false;
         }
 
-        satellite.get().destroy();
+        satellite.get().destroy(false);
 
         return true;
 
@@ -324,14 +325,22 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         super.setChanged();
     }
 
+    private CompoundTag getUpdateData() {
+        var nbt = new CompoundTag();
+        nbt.putBoolean("Launching", launching);
+        nbt.putInt("LaunchTime", launchTime);
+        getMode().ifPresent(runtimeType -> nbt.putString("SatelliteType", runtimeType.name()));
+        return nbt;
+    }
+
     @Override
     public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this, ((be, registry) -> {
-            var nbt = new CompoundTag();
-            nbt.putBoolean("Launching", launching);
-            nbt.putInt("LaunchTime", launchTime);
-            return nbt;
-        }));
+        return ClientboundBlockEntityDataPacket.create(this, ((be, registry) -> getUpdateData()));
+    }
+
+    @Override
+    public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider registries) {
+        return getUpdateData();
     }
 
     @Override
@@ -450,6 +459,10 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         if (nbt.contains("Launching")) {
             launching = nbt.getBoolean("Launching");
             launchTime = nbt.getInt("LaunchTime");
+        }
+
+        if (nbt.contains("SatelliteType")) {
+            satelliteType = nbt.getString("SatelliteType");
         }
     }
 }
