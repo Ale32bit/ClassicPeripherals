@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "c": {
+      "item": "computercraft:computer_advanced"
+    },
+    "d": {
+      "item": "classicperipherals:dish"
+    },
+    "g": {
+      "item": "minecraft:gold_ingot"
+    },
+    "p": {
+      "item": "classicperipherals:satellite_solar_panel"
+    }
+  },
+  "pattern": [
+    "ggg",
+    "pcp",
+    "gdg"
+  ],
+  "result": {
+    "count": 1,
+    "id": "classicperipherals:satellite"
+  }
+}

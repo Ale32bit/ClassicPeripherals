@@ -122,19 +122,19 @@ public class Instructions {
         var address = r1 + immediate;
 
         var data = switch (inst.funct3) {
-            case 0b000 -> cpu.memory.load8(address);
-            case 0b100 -> cpu.memory.load8(address) & 0xFF;
+            case 0b000 -> cpu.machine.memory.load8(address);
+            case 0b100 -> cpu.machine.memory.load8(address) & 0xFF;
             case 0b001 -> {
                 assertAlign(address, 1, Trap.Cause.LOAD_MISALIGNED);
-                yield cpu.memory.load16(address);
+                yield cpu.machine.memory.load16(address);
             }
             case 0b101 -> {
                 assertAlign(address, 1, Trap.Cause.LOAD_MISALIGNED);
-                yield cpu.memory.load16(address) & 0xFFFF;
+                yield cpu.machine.memory.load16(address) & 0xFFFF;
             }
             case 0b010 -> {
                 assertAlign(address, 3, Trap.Cause.LOAD_MISALIGNED);
-                yield cpu.memory.load32(address);
+                yield cpu.machine.memory.load32(address);
             }
             default -> throw new Trap(Trap.Cause.ILLEGAL_INSN, inst.raw);
         };
@@ -149,14 +149,14 @@ public class Instructions {
         var value = cpu.registers.get(inst.rs2);
 
         switch (inst.funct3) {
-            case 0b000 -> cpu.memory.store8(address, (byte) value);
+            case 0b000 -> cpu.machine.memory.store8(address, (byte) value);
             case 0b001 -> {
                 assertAlign(address, 1, Trap.Cause.STORE_MISALIGNED);
-                cpu.memory.store16(address, (short) value);
+                cpu.machine.memory.store16(address, (short) value);
             }
             case 0b010 -> {
                 assertAlign(address, 3, Trap.Cause.STORE_MISALIGNED);
-                cpu.memory.store32(address, value);
+                cpu.machine.memory.store32(address, value);
             }
             default -> throw new Trap(Trap.Cause.ILLEGAL_INSN, inst.raw);
         }

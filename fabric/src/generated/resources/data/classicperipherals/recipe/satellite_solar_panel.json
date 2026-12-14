@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "c": {
+      "item": "classicperipherals:copper_coil"
+    },
+    "d": {
+      "item": "minecraft:daylight_detector"
+    },
+    "i": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "ici",
+    "ddd",
+    "ddd"
+  ],
+  "result": {
+    "count": 1,
+    "id": "classicperipherals:satellite_solar_panel"
+  }
+}

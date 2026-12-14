@@ -40,11 +40,16 @@ public class LanguageGenerator implements DataProvider {
         add(ModRegistry.Blocks.CRYPTOGRAPHIC_ACCELERATOR_SLIM.get(), "Cryptographic Accelerator");
         add(ModRegistry.Blocks.SCANNER.get(), "Scanner");
         add(ModRegistry.Blocks.PRESENCE_SENSOR.get(), "Presence Sensor");
+
         add(ModRegistry.Blocks.SATELLITE_LAUNCHER.get(), "Satellite Launcher");
         add(ModRegistry.Blocks.SATELLITE_DISH.get(), "Satellite Dish");
         add(ModRegistry.Items.RELAY_SATELLITE.get(), "Relay Satellite");
         add(ModRegistry.Items.GPS_SATELLITE.get(), "GPS Satellite");
         add(ModRegistry.Items.CPU_SATELLITE.get(), "CPU Satellite");
+        add(ModRegistry.Items.SATELLITE.get(), "Blank Satellite");
+        add(ModRegistry.Items.SATELLITE_SOLAR_PANEL.get(), "Satellite Solar Panel");
+        add(ModRegistry.Items.DISH.get(), "Parabolic Dish");
+
 
         add("upgrade.radio.adjective", "Radio");
         add("upgrade.crypto.adjective", "Crypto");

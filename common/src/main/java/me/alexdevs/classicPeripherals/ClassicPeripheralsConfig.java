@@ -57,6 +57,14 @@ public class ClassicPeripheralsConfig extends WrappedConfig {
     @Comment("Toggle whether the presence sensor can automatically scan for players.")
     public boolean presenceSensorAutomaticScan = true;
 
+    @Comment("The range of the Satellites.")
+    @IntegerRange(min = 1, max = Integer.MAX_VALUE)
+    public int satelliteRange = 1024 * 16;
+
+    @Comment("Clock speed of the CPU type of Satellite. Instructions per second.")
+    @IntegerRange(min = 1, max = Integer.MAX_VALUE)
+    public int satelliteCpuCycles = 100_000;
+
     @Comment("Enable the Ender Modem nerf.")
     public boolean enderModemNerf = true;
 

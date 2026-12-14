@@ -49,16 +49,30 @@ public class SatelliteSubCommand {
             return 0;
         }
 
+        MutableComponent output;
+        var level = source.getLevel();
+        var key = level.dimension().location().toString();
+
         List<Satellite> satellites;
         if (chunk) {
             var player = source.getPlayerOrException();
             var chunkPos = player.chunkPosition();
-            satellites = network.getChunkSatellites(source.getLevel(), chunkPos);
+            satellites = network.getChunkSatellites(level, chunkPos);
+
+            output = Component.literal(String.format("Satellites in chunk %d %d of %s", chunkPos.x, chunkPos.z, key));
+
         } else {
-            satellites = network.getLevelSatellites(source.getLevel());
+            satellites = network.getLevelSatellites(level);
+
+            output = Component.literal("Satellites in " + key);
         }
 
-        var output = Component.literal("Satellites");
+        if (satellites.isEmpty()) {
+            source.sendSuccess(() -> Component.literal("No satellites found."), false);
+            return Command.SINGLE_SUCCESS;
+        }
+
+
         for (var satellite : satellites) {
             output = output.append("\n").append(getSatelliteInfo(satellite));
         }

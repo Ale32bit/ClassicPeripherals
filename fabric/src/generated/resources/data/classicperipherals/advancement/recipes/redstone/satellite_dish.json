@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_dish": {
+      "conditions": {
+        "items": [
+          {
+            "items": "classicperipherals:dish"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "classicperipherals:satellite_dish"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_dish"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "classicperipherals:satellite_dish"
+    ]
+  }
+}

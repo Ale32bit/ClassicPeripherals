@@ -6,6 +6,7 @@ import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.peripherals.crypto.upgrades.TurtleCrypto;
 import me.alexdevs.classicPeripherals.peripherals.radio.upgrades.TurtleRadio;
 import me.alexdevs.classicPeripherals.peripherals.rfid.upgrades.TurtleRfid;
+import me.alexdevs.classicPeripherals.peripherals.satellite.dish.upgrades.TurtleSatellite;
 import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
@@ -37,7 +38,7 @@ public class TurtleUpgradeGenerator {
 
         upgrades.register(
                 key(id("satellite")),
-                new TurtleRfid(new ItemStack(ModRegistry.Blocks.SATELLITE_DISH.get().asItem()))
+                new TurtleSatellite(new ItemStack(ModRegistry.Blocks.SATELLITE_DISH.get().asItem()))
         );
     }
 

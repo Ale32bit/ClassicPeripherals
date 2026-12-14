@@ -19,7 +19,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -76,6 +75,10 @@ public class ClassicPeripherals {
                 || stack.is(ModRegistry.Blocks.SATELLITE_LAUNCHER.get().asItem())) {
             lines.add(Component.literal("This content is work in progress and is subject to change!")
                     .withStyle(ChatFormatting.YELLOW));
+        }
+
+        if (stack.is(ModRegistry.Items.CPU_SATELLITE.get())) {
+            lines.add(Component.literal("WIP! Does not work!").withStyle(ChatFormatting.YELLOW));
         }
 
         if (stack.is(dan200.computercraft.shared.ModRegistry.Blocks.WIRELESS_MODEM_ADVANCED.get().asItem())) {

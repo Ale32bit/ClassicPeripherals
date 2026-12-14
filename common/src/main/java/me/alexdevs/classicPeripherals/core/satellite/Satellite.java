@@ -1,6 +1,8 @@
 package me.alexdevs.classicPeripherals.core.satellite;
 
+import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
+import me.alexdevs.classicPeripherals.core.riscv.Machine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -39,6 +41,7 @@ public class Satellite extends SatelliteDevice {
     private boolean destroyed = false;
     private int destructionTime = 0;
     private boolean running = true;
+    private Machine machine = null;
 
     public Satellite(SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level, RuntimeType runtimeType) {
         super(network, SatelliteType.SATELLITE);
@@ -94,7 +97,11 @@ public class Satellite extends SatelliteDevice {
 
                 break;
             case cpu:
-                // todo
+                if (machine != null) {
+                    machine.run(ClassicPeripherals.CONFIG.satelliteCpuCycles / 20);
+                } else {
+                    loadCpu();
+                }
 
                 break;
         }
@@ -115,7 +122,7 @@ public class Satellite extends SatelliteDevice {
 
     @Override
     public int getRange() {
-        return 1024 * 16; // todo: placeholder value
+        return ClassicPeripherals.CONFIG.satelliteRange;
     }
 
     @Override
@@ -156,5 +163,11 @@ public class Satellite extends SatelliteDevice {
     @Override
     public boolean equals(Object obj) {
         return obj instanceof Satellite other && position.equals(other.position) && level.equals(other.level) && uuid.equals(other.uuid);
+    }
+
+    public void loadCpu() {
+        if (machine == null) {
+            machine = new Machine();
+        }
     }
 }

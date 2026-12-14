@@ -156,6 +156,72 @@ public class RecipeGenerator extends RecipeProvider {
                 .define('q', Items.QUARTZ)
                 .unlockedBy("has_ender_eye", has(Items.ENDER_EYE))
                 .save(output);
+
+        // SATELLITE STUFF
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, me.alexdevs.classicPeripherals.ModRegistry.Blocks.SATELLITE_DISH.get())
+                .requires(me.alexdevs.classicPeripherals.ModRegistry.Items.DISH.get())
+                .requires(ModRegistry.Items.WIRED_MODEM.get())
+                .unlockedBy("has_dish", has(me.alexdevs.classicPeripherals.ModRegistry.Items.DISH.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, me.alexdevs.classicPeripherals.ModRegistry.Items.DISH.get())
+                .pattern("ici")
+                .pattern(" i ")
+                .define('i', Items.IRON_INGOT)
+                .define('c', me.alexdevs.classicPeripherals.ModRegistry.Items.COPPER_COIL.get())
+                .unlockedBy("has_copper_coil", has(me.alexdevs.classicPeripherals.ModRegistry.Items.COPPER_COIL.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, me.alexdevs.classicPeripherals.ModRegistry.Blocks.SATELLITE_LAUNCHER.get())
+                .pattern("ioi")
+                .pattern("srs")
+                .pattern("srs")
+                .define('s', Items.STONE)
+                .define('i', Items.IRON_INGOT)
+                .define('o', Items.OBSIDIAN)
+                .define('r', Items.REDSTONE)
+                .unlockedBy("has_obsidian", has(Items.OBSIDIAN))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, me.alexdevs.classicPeripherals.ModRegistry.Items.SATELLITE.get())
+                .pattern("ggg")
+                .pattern("pcp")
+                .pattern("gdg")
+                .define('g', Items.GOLD_INGOT)
+                .define('c', ModRegistry.Blocks.COMPUTER_ADVANCED.get())
+                .define('p', me.alexdevs.classicPeripherals.ModRegistry.Items.SATELLITE_SOLAR_PANEL.get())
+                .define('d', me.alexdevs.classicPeripherals.ModRegistry.Items.DISH.get())
+                .unlockedBy("has_dish", has(me.alexdevs.classicPeripherals.ModRegistry.Items.DISH.get()))
+                .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, me.alexdevs.classicPeripherals.ModRegistry.Items.SATELLITE_SOLAR_PANEL.get())
+                .pattern("ici")
+                .pattern("ddd")
+                .pattern("ddd")
+                .define('d', Items.DAYLIGHT_DETECTOR)
+                .define('c', me.alexdevs.classicPeripherals.ModRegistry.Items.COPPER_COIL.get())
+                .define('i', Items.IRON_INGOT)
+                .unlockedBy("has_daylight_detector", has(Items.DAYLIGHT_DETECTOR))
+                .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, me.alexdevs.classicPeripherals.ModRegistry.Items.RELAY_SATELLITE.get())
+                .requires(me.alexdevs.classicPeripherals.ModRegistry.Items.SATELLITE.get())
+                .requires(Items.REPEATER, 2)
+                .unlockedBy("has_satellite", has(me.alexdevs.classicPeripherals.ModRegistry.Items.SATELLITE.get()))
+                .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, me.alexdevs.classicPeripherals.ModRegistry.Items.GPS_SATELLITE.get())
+                .requires(me.alexdevs.classicPeripherals.ModRegistry.Items.SATELLITE.get())
+                .requires(Items.COMPASS, 2)
+                .unlockedBy("has_satellite", has(me.alexdevs.classicPeripherals.ModRegistry.Items.SATELLITE.get()))
+                .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, me.alexdevs.classicPeripherals.ModRegistry.Items.CPU_SATELLITE.get())
+                .requires(me.alexdevs.classicPeripherals.ModRegistry.Items.SATELLITE.get())
+                .requires(ModRegistry.Blocks.COMPUTER_NORMAL.get(), 1)
+                .unlockedBy("has_satellite", has(me.alexdevs.classicPeripherals.ModRegistry.Items.SATELLITE.get()))
+                .save(output);
     }
 
     private static ResourceLocation id(String path) {

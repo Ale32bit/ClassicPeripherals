@@ -115,6 +115,10 @@ public class ModRegistry {
                             entries.accept(Items.RELAY_SATELLITE.get());
                             entries.accept(Items.GPS_SATELLITE.get());
                             entries.accept(Items.CPU_SATELLITE.get());
+
+                            entries.accept(Items.SATELLITE.get());
+                            entries.accept(Items.SATELLITE_SOLAR_PANEL.get());
+                            entries.accept(Items.DISH.get());
                         }
 
                         addTurtle(entries, dan200.computercraft.shared.ModRegistry.Items.TURTLE_NORMAL.get(), context.holders());
@@ -285,6 +289,10 @@ public class ModRegistry {
                 .stacksTo(1)
                 .rarity(Rarity.RARE)
         ));
+
+        public static final RegistrySupplier<Item> DISH = register("dish", () -> new Item(new Item.Properties()));
+        public static final RegistrySupplier<Item> SATELLITE = register("satellite", () -> new Item(new Item.Properties().stacksTo(16)));
+        public static final RegistrySupplier<Item> SATELLITE_SOLAR_PANEL = register("satellite_solar_panel", () -> new Item(new Item.Properties().stacksTo(16)));
 
         public static <T extends Item> RegistrySupplier<T> register(String name, Supplier<T> item) {
             return ITEMS.register(name, item);

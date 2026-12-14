@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "classicperipherals:satellite"
+    },
+    {
+      "item": "computercraft:computer_normal"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "classicperipherals:satellite_cpu"
+  }
+}

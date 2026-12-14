@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "classicperipherals:dish"
+    },
+    {
+      "item": "computercraft:wired_modem"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "classicperipherals:satellite_dish"
+  }
+}

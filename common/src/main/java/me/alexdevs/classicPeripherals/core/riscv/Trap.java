@@ -12,7 +12,7 @@ public final class Trap extends Exception {
         STORE_ACCESS_FAULT(7,"store access fault"),
         ECALL_U(8,"environment call from U-mode"),
         ECALL_S(9,"environment call from S-mode"),
-        ECALL_M(1,"environment call from M-mode"),;
+        ECALL_M(11,"environment call from M-mode"),;
 
         public final int code;
         public final String name;

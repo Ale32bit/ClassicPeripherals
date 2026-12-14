@@ -1,45 +1,59 @@
 package me.alexdevs.classicPeripherals.core.riscv;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Optional;
 
 public class Machine {
-    private List<CPU> cpuCores = new ArrayList<>();
-
-    private final Memory memory = new Memory(0, 1024 * 16);
+    private final CPU cpu = new CPU(this);
+    protected final HashMap<Integer, SystemCall> systemCalls = new HashMap<>();
+    protected final Memory memory = new Memory(0, 1024 * 64);
     private boolean halted = false;
-
-    public Machine(int cores) {
-        for (int i = 0; i < cores; i++) {
-            cpuCores.add(new CPU());
-        }
-    }
+    private Trap trap = null;
 
     public boolean run(int ticks) {
-        for (int i = 0; i < ticks; i++) {
-            for (CPU cpu : cpuCores) {
-                cpu.memory = memory;
+        if (halted) {
+            return false;
+        }
 
-                try {
-                    cpu.step();
-                } catch (Trap trap) {
-                    halt(trap);
-                    return false;
-                }
+        for (int i = 0; i < ticks; i++) {
+            try {
+                cpu.step();
+            } catch (Trap trap) {
+                halt(trap);
+                return false;
             }
         }
 
         return !halted;
     }
 
+    public void defineSystemCall(int code, SystemCall callback) {
+        systemCalls.put(code, callback);
+    }
 
     public Memory memory() {
         return memory;
     }
 
-    public void halt(Trap trap) {
-        halted = true;
+    public CPU cpu() {
+        return cpu;
     }
 
+    public void halt(Trap trap) {
+        halted = true;
+        this.trap = trap;
+    }
 
+    public boolean isHalted() {
+        return halted;
+    }
+
+    public void resume() {
+        halted = false;
+        trap = null;
+    }
+
+    public Optional<Trap> getTrap() {
+        return Optional.ofNullable(trap);
+    }
 }
