@@ -60,8 +60,11 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -90,6 +93,7 @@ public class ModRegistry {
     private static final Registrar<MenuType<?>> MENUS = Services.REGISTRATION.create(Registries.MENU, ClassicPeripherals.MOD_ID);
     private static final Registrar<DataComponentType<?>> COMPONENTS = Services.REGISTRATION.create(Registries.DATA_COMPONENT_TYPE, ClassicPeripherals.MOD_ID);
     private static final Registrar<SoundEvent> SOUNDS = Services.REGISTRATION.create(Registries.SOUND_EVENT, ClassicPeripherals.MOD_ID);
+    private static final Registrar<DamageType> DAMAGE_TYPES = Services.REGISTRATION.create(Registries.DAMAGE_TYPE, ClassicPeripherals.MOD_ID);
 
     public static final RegistrySupplier<CreativeModeTab> CREATIVE_TAB = Services.REGISTRATION.create(Registries.CREATIVE_MODE_TAB, ClassicPeripherals.MOD_ID)
             .register("classicperipherals", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
@@ -472,6 +476,10 @@ public class ModRegistry {
 
         static void initialize() {
         }
+    }
+
+    public static class DamageTypes {
+        public static final ResourceKey<DamageType> SATELLITE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "satellite"));
     }
 
     public static void initialize() {

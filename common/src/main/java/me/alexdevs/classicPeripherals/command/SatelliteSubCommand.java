@@ -100,7 +100,7 @@ public class SatelliteSubCommand {
             return 0;
         }
 
-        satellite.get().destroy(true);
+        satellite.get().destroy(source, true);
         source.sendSuccess(() -> Component.literal("Satellite removed!"), true);
 
         return Command.SINGLE_SUCCESS;

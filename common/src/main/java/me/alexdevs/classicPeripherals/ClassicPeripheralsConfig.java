@@ -65,6 +65,10 @@ public class ClassicPeripheralsConfig extends WrappedConfig {
     @IntegerRange(min = 1, max = Integer.MAX_VALUE)
     public int satelliteCpuCycles = 100_000;
 
+    @Comment("Chance of hitting the closest player with a falling satellite pending for destruction.")
+    @FloatRange(min = 0.0, max = 1.0)
+    public float satelliteCalamityChance = 0.2F;
+
     @Comment("Enable the Ender Modem nerf.")
     public boolean enderModemNerf = true;
 

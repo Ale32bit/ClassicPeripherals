@@ -291,7 +291,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
             return false;
         }
 
-        satellite.get().destroy(false);
+        satellite.get().destroy(this, false);
 
         return true;
 
