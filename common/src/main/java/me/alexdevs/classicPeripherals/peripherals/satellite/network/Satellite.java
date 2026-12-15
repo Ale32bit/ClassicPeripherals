@@ -1,4 +1,4 @@
-package me.alexdevs.classicPeripherals.core.satellite;
+package me.alexdevs.classicPeripherals.peripherals.satellite.network;
 
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
@@ -183,8 +183,8 @@ public class Satellite extends SatelliteDevice {
             if (chance) {
                 var pos = be.getBlockPos();
                 Player player = level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 128, false);
-                if (player != null && level.canSeeSky(pos)) {
-                    explode(player.getX(), player.getEyeY(), player.getZ());
+                if (player != null && level.canSeeSky(pos.above())) {
+                    explode(player.getX(), player.getEyeY() + 0.1, player.getZ());
                 }
             }
         }

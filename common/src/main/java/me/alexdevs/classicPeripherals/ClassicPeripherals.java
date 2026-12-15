@@ -2,9 +2,9 @@ package me.alexdevs.classicPeripherals;
 
 import com.mojang.brigadier.CommandDispatcher;
 import me.alexdevs.classicPeripherals.command.ClassicPeripheralsCommand;
-import me.alexdevs.classicPeripherals.core.RadioNetwork;
+import me.alexdevs.classicPeripherals.peripherals.radio.network.RadioNetwork;
 import me.alexdevs.classicPeripherals.core.StateSaverAndLoader;
-import me.alexdevs.classicPeripherals.core.satellite.SatelliteNetwork;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteNetwork;
 import me.alexdevs.classicPeripherals.network.S2CConfigurationPayload;
 import me.alexdevs.classicPeripherals.peripherals.nfc.luaApi.PocketNfcAccess;
 import me.alexdevs.classicPeripherals.platform.Services;

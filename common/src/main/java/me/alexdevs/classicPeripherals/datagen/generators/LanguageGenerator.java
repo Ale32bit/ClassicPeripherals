@@ -60,6 +60,8 @@ public class LanguageGenerator implements DataProvider {
         add("sound.classicperipherals.satellite_destroy", "Satellite destruction");
         add("sound.classicperipherals.satellite_launch", "Satellite launch");
 
+        add("death.attack.satellite", "%1$s was struck by a satellite");
+
     }
 
     private void add(String key, String value) {

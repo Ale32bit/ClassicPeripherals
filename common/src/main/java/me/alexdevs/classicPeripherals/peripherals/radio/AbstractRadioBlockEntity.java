@@ -2,7 +2,6 @@ package me.alexdevs.classicPeripherals.peripherals.radio;
 
 import dan200.computercraft.api.peripheral.IPeripheral;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
-import me.alexdevs.classicPeripherals.core.RadioNetwork;
 import me.alexdevs.classicPeripherals.integrations.SableIntegration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;

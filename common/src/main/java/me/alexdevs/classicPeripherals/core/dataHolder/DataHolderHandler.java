@@ -1,7 +1,7 @@
 package me.alexdevs.classicPeripherals.core.dataHolder;
 
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
-import me.alexdevs.classicPeripherals.core.Crypto;
+import me.alexdevs.classicPeripherals.peripherals.crypto.Crypto;
 import me.alexdevs.classicPeripherals.ModRegistry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.Tag;

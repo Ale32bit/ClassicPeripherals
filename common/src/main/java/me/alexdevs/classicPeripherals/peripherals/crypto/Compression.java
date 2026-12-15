@@ -1,4 +1,4 @@
-package me.alexdevs.classicPeripherals.core;
+package me.alexdevs.classicPeripherals.peripherals.crypto;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.Charset;

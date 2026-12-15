@@ -6,8 +6,8 @@ import dan200.computercraft.api.peripheral.AttachedComputerSet;
 import dan200.computercraft.api.peripheral.IComputerAccess;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
-import me.alexdevs.classicPeripherals.core.satellite.SatelliteDevice;
-import me.alexdevs.classicPeripherals.core.satellite.SatelliteNetwork;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteDevice;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteNetwork;
 import me.alexdevs.classicPeripherals.utils.LuaUtils;
 import org.jspecify.annotations.NonNull;
 

@@ -1,4 +1,4 @@
-package me.alexdevs.classicPeripherals.core;
+package me.alexdevs.classicPeripherals.peripherals.radio.network;
 
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.integrations.SableIntegration;

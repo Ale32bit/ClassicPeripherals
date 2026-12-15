@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.client.render.blockentity.model.SatelliteModel;
-import me.alexdevs.classicPeripherals.core.satellite.Satellite;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlock;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlockEntity;
 import net.minecraft.client.renderer.LevelRenderer;

@@ -3,7 +3,7 @@ package me.alexdevs.classicPeripherals.peripherals.nfc;
 import dan200.computercraft.shared.pocket.core.PocketServerComputer;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
-import me.alexdevs.classicPeripherals.core.Crypto;
+import me.alexdevs.classicPeripherals.peripherals.crypto.Crypto;
 import me.alexdevs.classicPeripherals.core.dataHolder.DataHolderHandler;
 import me.alexdevs.classicPeripherals.peripherals.nfc.item.NfcCardItem;
 import me.alexdevs.classicPeripherals.peripherals.nfc.luaApi.PocketNfcAccess;

@@ -2,7 +2,7 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.launcher;
 
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
-import me.alexdevs.classicPeripherals.core.satellite.Satellite;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
 import me.alexdevs.classicPeripherals.peripherals.satellite.SatelliteItem;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.screen.SatelliteLauncherMenu;
 import me.alexdevs.classicPeripherals.utils.Point2i;

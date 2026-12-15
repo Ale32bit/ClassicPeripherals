@@ -1,4 +1,4 @@
-package me.alexdevs.classicPeripherals.core.satellite;
+package me.alexdevs.classicPeripherals.peripherals.satellite.network;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;

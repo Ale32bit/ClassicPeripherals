@@ -1,6 +1,6 @@
 package me.alexdevs.classicPeripherals.peripherals.satellite;
 
-import me.alexdevs.classicPeripherals.core.satellite.Satellite;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
 import net.minecraft.world.item.Item;
 
 public class SatelliteItem extends Item {

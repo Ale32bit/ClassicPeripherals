@@ -5,7 +5,7 @@ import dan200.computercraft.api.peripheral.AttachedComputerSet;
 import dan200.computercraft.api.peripheral.IComputerAccess;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
-import me.alexdevs.classicPeripherals.core.RadioNetwork;
+import me.alexdevs.classicPeripherals.peripherals.radio.network.RadioNetwork;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
@@ -13,7 +13,6 @@ import oshi.annotation.concurrent.GuardedBy;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
-import java.util.Random;
 import java.util.SplittableRandom;
 
 public abstract class AbstractRadioPeripheral implements IPeripheral {

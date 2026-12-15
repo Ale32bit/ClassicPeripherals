@@ -1,4 +1,4 @@
-package me.alexdevs.classicPeripherals.core.satellite;
+package me.alexdevs.classicPeripherals.peripherals.satellite.network;
 
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import net.minecraft.core.BlockPos;

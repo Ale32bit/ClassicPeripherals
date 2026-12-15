@@ -6,7 +6,7 @@ import dan200.computercraft.api.pocket.IPocketAccess;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.api.upgrades.UpgradeType;
 import me.alexdevs.classicPeripherals.ModRegistry;
-import me.alexdevs.classicPeripherals.core.satellite.SatelliteDevice;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteDevice;
 import me.alexdevs.classicPeripherals.peripherals.satellite.dish.AbstractSatelliteDishPeripheral;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

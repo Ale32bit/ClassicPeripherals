@@ -1,7 +1,7 @@
 package me.alexdevs.classicPeripherals.peripherals.nfc.luaApi;
 
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
-import me.alexdevs.classicPeripherals.core.Crypto;
+import me.alexdevs.classicPeripherals.peripherals.crypto.Crypto;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;

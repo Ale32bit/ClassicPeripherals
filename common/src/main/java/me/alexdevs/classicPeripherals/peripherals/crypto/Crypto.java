@@ -1,4 +1,4 @@
-package me.alexdevs.classicPeripherals.core;
+package me.alexdevs.classicPeripherals.peripherals.crypto;
 
 import org.bouncycastle.crypto.Digest;
 import org.bouncycastle.crypto.InvalidCipherTextException;
