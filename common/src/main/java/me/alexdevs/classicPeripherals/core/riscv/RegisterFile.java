@@ -20,4 +20,8 @@ public class RegisterFile {
     public void clear() {
         registers = new int[32];
     }
+
+    public int[] raw() {
+        return registers;
+    }
 }
