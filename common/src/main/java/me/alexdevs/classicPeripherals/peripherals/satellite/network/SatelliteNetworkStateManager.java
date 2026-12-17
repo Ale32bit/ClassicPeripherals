@@ -1,9 +1,12 @@
 package me.alexdevs.classicPeripherals.peripherals.satellite.network;
 
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
+import me.alexdevs.classicPeripherals.api.ModRegistries;
+import me.alexdevs.classicPeripherals.api.SatelliteType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jspecify.annotations.NonNull;
@@ -47,11 +50,17 @@ public class SatelliteNetworkStateManager extends SavedData {
             var z = satelliteTag.getInt("z");
 
             var pos = new BlockPos(x, y, z);
-
-            var runtimeType = Satellite.RuntimeType.valueOf(satelliteTag.getString("runtimeType"));
             var channel = satelliteTag.getInt("channel");
 
-            state.data.put(posKey, new SatelliteState(uuid, pos, runtimeType, channel));
+
+            var typeId = satelliteTag.getString("type");
+            var type = ModRegistries.SATELLITES.get(ResourceLocation.tryParse(typeId));
+
+            if (type == null) {
+                // todo: log
+            } else {
+                state.data.put(posKey, new SatelliteState(uuid, pos, type, channel));
+            }
         }
 
         return state;
@@ -90,7 +99,7 @@ public class SatelliteNetworkStateManager extends SavedData {
             satelliteTag.putInt("y", pos.getY());
             satelliteTag.putInt("z", pos.getZ());
 
-            satelliteTag.putString("runtimeType", satelliteState.runtimeType.toString());
+            satelliteTag.putString("type", satelliteState.type.getId().toString());
             satelliteTag.putInt("channel", satelliteState.channel);
 
             satelliteMap.put(posKey, satelliteTag);
@@ -105,7 +114,7 @@ public class SatelliteNetworkStateManager extends SavedData {
         return data;
     }
 
-    public record SatelliteState(UUID uuid, BlockPos pos, Satellite.RuntimeType runtimeType, int channel) {
+    public record SatelliteState(UUID uuid, BlockPos pos, SatelliteType<? extends Satellite> type, int channel) {
 
     }
 }

@@ -11,4 +11,6 @@ import net.minecraft.resources.ResourceKey;
  */
 public interface IRegistrationFactory {
     <T> Registrar<T> create(ResourceKey<? extends Registry<T>> resourceKey, String modId);
+
+    <T> Registry<T> custom(ResourceKey<Registry<T>> resourceKey, boolean sync);
 }

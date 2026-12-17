@@ -1,6 +1,7 @@
 package me.alexdevs.classicPeripherals;
 
 import com.mojang.brigadier.CommandDispatcher;
+import me.alexdevs.classicPeripherals.api.SatelliteType;
 import me.alexdevs.classicPeripherals.command.ClassicPeripheralsCommand;
 import me.alexdevs.classicPeripherals.peripherals.radio.network.RadioNetwork;
 import me.alexdevs.classicPeripherals.core.StateSaverAndLoader;
@@ -12,7 +13,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
@@ -25,6 +30,7 @@ import java.util.List;
 
 public class ClassicPeripherals {
     public static final String MOD_ID = "classicperipherals";
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MOD_ID, "mod");
 
     public static final ClassicPeripheralsConfig CONFIG = ClassicPeripheralsConfig.createToml(
             Services.PLATFORM.getConfigDir(),

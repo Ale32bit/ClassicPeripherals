@@ -2,6 +2,7 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.network;
 
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
+import me.alexdevs.classicPeripherals.api.SatelliteType;
 import me.alexdevs.classicPeripherals.core.riscv.Machine;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -23,63 +24,42 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.UUID;
 
-public class Satellite extends SatelliteDevice {
+public abstract class Satellite extends SatelliteDevice {
     public static final int MAX_DATA_QUEUE_SIZE = 255;
-    private final static RandomSource random = RandomSource.create();
+    protected final static RandomSource random = RandomSource.create();
 
-    public enum RuntimeType {
-        relay("relay", true),
-        gps("gps", false),
-        cpu("cpu", true),
-        ;
+    protected final Queue<String> dataQueue = new ArrayDeque<>(20);
+    protected final SatelliteType<? extends Satellite> type;
+    protected final UUID uuid;
+    protected BlockPos position;
+    protected final ServerLevel level;
+    protected boolean destructionPending = false;
+    protected boolean destroyed = false;
+    protected int destructionTime = 0;
+    protected Object destructionSource = null;
+    protected boolean running = true;
 
-        public final String name;
-        public final boolean canReceive;
+    public Satellite(SatelliteType<? extends Satellite> type, SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
+        super(network, SatelliteDeviceType.SATELLITE);
 
-        RuntimeType(String name, boolean canReceive) {
-            this.name = name;
-            this.canReceive = canReceive;
-        }
-    }
-
-    private final Queue<String> dataQueue = new ArrayDeque<>(20);
-    private final RuntimeType runtimeType;
-    private final UUID uuid;
-    private BlockPos position;
-    private final ServerLevel level;
-    private boolean destructionPending = false;
-    private boolean destroyed = false;
-    private int destructionTime = 0;
-    private Object destructionSource = null;
-    private boolean running = true;
-    private Machine machine = null;
-
-    public Satellite(SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level,
-            RuntimeType runtimeType) {
-        super(network, SatelliteType.SATELLITE);
-
-        this.runtimeType = runtimeType;
+        this.type = type;
         this.uuid = uuid;
         this.position = position;
         this.level = level;
-    }
-
-    private String serializeBlockPos() {
-        return String.format("%d;%d;%d", position.getX(), position.getY(), position.getZ());
     }
 
     public UUID getUUID() {
         return uuid;
     }
 
-    public RuntimeType getRuntimeType() {
-        return runtimeType;
+    public SatelliteType<? extends Satellite> getType() {
+        return type;
     }
 
     @Override
-    public void tick(ServerLevel level) {
+    public boolean shouldTick() {
         if (destroyed || !running) {
-            return;
+            return false;
         }
 
         if (destructionPending) {
@@ -87,34 +67,10 @@ public class Satellite extends SatelliteDevice {
                 destroyNow();
             }
             destructionTime--;
-            return;
+            return false;
         }
 
-        switch (runtimeType) {
-            case relay:
-                while (!dataQueue.isEmpty()) {
-                    var data = dataQueue.poll();
-                    broadcast(data);
-                }
-
-                break;
-            case gps:
-                var gameTime = level.getGameTime();
-                // every 20 ticks (1 second) broadcast GPS coordinates of the satellite.
-                if (gameTime % 20 == 0) {
-                    broadcast(serializeBlockPos());
-                }
-
-                break;
-            case cpu:
-                if (machine != null) {
-                    machine.run(ClassicPeripherals.CONFIG.satelliteCpuCycles / 20);
-                } else {
-                    loadCpu();
-                }
-
-                break;
-        }
+        return true;
     }
 
     @Override
@@ -123,7 +79,7 @@ public class Satellite extends SatelliteDevice {
             return;
         }
 
-        if (runtimeType.canReceive) {
+        if (type.canReceive()) {
             if (dataQueue.size() < MAX_DATA_QUEUE_SIZE) {
                 dataQueue.add(data);
             }
@@ -194,12 +150,6 @@ public class Satellite extends SatelliteDevice {
     public boolean equals(Object obj) {
         return obj instanceof Satellite other && position.equals(other.position) && level.equals(other.level)
                 && uuid.equals(other.uuid);
-    }
-
-    public void loadCpu() {
-        if (machine == null) {
-            machine = new Machine();
-        }
     }
 
     private void explode(double x, double y, double z) {

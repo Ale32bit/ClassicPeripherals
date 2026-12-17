@@ -4,17 +4,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class SatelliteDevice {
-    public enum SatelliteType {
+    public enum SatelliteDeviceType {
         SATELLITE,
         DISH,
     }
 
     protected final SatelliteNetwork network;
-    protected final SatelliteType type;
+    protected final SatelliteDeviceType type;
 
     protected int channel = 0;
 
-    public SatelliteDevice(SatelliteNetwork network, SatelliteType type) {
+    public SatelliteDevice(SatelliteNetwork network, SatelliteDeviceType type) {
         this.network = network;
         this.type = type;
     }
@@ -47,10 +47,13 @@ public abstract class SatelliteDevice {
         this.channel = channel;
     }
 
-    public SatelliteType getDeviceType() {
+    public SatelliteDeviceType getDeviceType() {
         return type;
     }
 
+    public boolean shouldTick() {
+        return true;
+    }
 
     public void tick(ServerLevel level) {
     }

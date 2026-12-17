@@ -18,8 +18,6 @@ import org.jspecify.annotations.NonNull;
 
 public class SatelliteLauncherRenderer implements BlockEntityRenderer<SatelliteLauncherBlockEntity> {
     private static final RandomSource random = RandomSource.create();
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "textures/entity/satellite.png");
-
     private final SatelliteModel model;
 
     public SatelliteLauncherRenderer(BlockEntityRendererProvider.Context context) {
@@ -68,7 +66,7 @@ public class SatelliteLauncherRenderer implements BlockEntityRenderer<SatelliteL
         }
     }
 
-    private static ResourceLocation getTexture(String type) {
-        return ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "textures/entity/satellite_" + type + ".png");
+    private static ResourceLocation getTexture(ResourceLocation type) {
+        return ResourceLocation.fromNamespaceAndPath(type.getNamespace(), "textures/satellite/" + type.getPath() + ".png");
     }
 }

@@ -1,7 +1,5 @@
 package me.alexdevs.classicPeripherals.core.riscv;
 
-import javax.annotation.Nullable;
-
 import org.bouncycastle.util.Arrays;
 import org.bouncycastle.util.encoders.Base64;
 
@@ -9,6 +7,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.jspecify.annotations.Nullable;
 
 public class Serializer {
     public record State(byte[] memory, int[] registers, int pc, boolean halted, @Nullable Trap trap) {

@@ -15,7 +15,7 @@ public abstract class AbstractSatelliteDishPeripheral extends SatelliteDevice im
     protected final AttachedComputerSet computers = new AttachedComputerSet();
 
     public AbstractSatelliteDishPeripheral() {
-        super(ClassicPeripherals.getSatelliteNetwork(), SatelliteType.DISH);
+        super(ClassicPeripherals.getSatelliteNetwork(), SatelliteDeviceType.DISH);
     }
 
     @Override

@@ -4,6 +4,7 @@ import dan200.computercraft.api.peripheral.PeripheralCapability;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.api.turtle.ITurtleUpgrade;
 import dan200.computercraft.api.upgrades.UpgradeType;
+import me.alexdevs.classicPeripherals.api.ModRegistries;
 import me.alexdevs.classicPeripherals.client.ClassicPeripheralsClientNeoForge;
 import me.alexdevs.classicPeripherals.network.S2CConfigurationPayload;
 import me.alexdevs.classicPeripherals.platform.NeoForgeRegistrationHelper;
@@ -13,6 +14,7 @@ import me.alexdevs.classicPeripherals.platform.UpgradeRegistrar;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -29,6 +31,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(ClassicPeripherals.MOD_ID)
@@ -48,10 +51,15 @@ public class ClassicPeripheralsNeoForge {
         NeoForge.EVENT_BUS.addListener(this::onServerTick);
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
         NeoForge.EVENT_BUS.addListener(this::onCommandRegistration);
+        NeoForge.EVENT_BUS.addListener(this::registerRegistries);
 
         if (FMLEnvironment.dist.isClient()) {
             new ClassicPeripheralsClientNeoForge(modBus);
         }
+    }
+
+    private void registerRegistries(NewRegistryEvent event) {
+        event.register(ModRegistries.SATELLITES);
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {

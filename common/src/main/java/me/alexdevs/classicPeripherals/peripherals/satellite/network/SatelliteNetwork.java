@@ -1,7 +1,6 @@
 package me.alexdevs.classicPeripherals.peripherals.satellite.network;
 
 import me.alexdevs.classicPeripherals.utils.Point2i;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -28,8 +27,8 @@ public class SatelliteNetwork {
 
             var stateMap = state.getData();
 
-            stateMap.forEach((uuid, satelliteState) -> {
-                var satellite = new Satellite(this, satelliteState.uuid(), satelliteState.pos(), level, satelliteState.runtimeType());
+            stateMap.forEach((pos, satelliteState) -> {
+                var satellite = satelliteState.type().build(this, satelliteState.uuid(), satelliteState.pos(), level);
                 satellite.setChannel(satelliteState.channel());
                 levelSatellites.add(satellite);
                 getMap(level).put(Point2i.of(satelliteState.pos()), satellite);
@@ -120,7 +119,11 @@ public class SatelliteNetwork {
 
     public void tick(ServerLevel level) {
         var satellites = getSatellites(level);
-        satellites.forEach(satellite -> satellite.tick(level));
+        for (SatelliteDevice satellite : satellites) {
+            if(satellite.shouldTick()) {
+                satellite.tick(level);
+            }
+        }
     }
 
     public void broadcast(String data, SatelliteDevice source) {
@@ -165,16 +168,8 @@ public class SatelliteNetwork {
         return new SatelliteNetworkStateManager.SatelliteState(
                 satellite.getUUID(),
                 satellite.getBlockPos(),
-                satellite.getRuntimeType(),
+                satellite.getType(),
                 satellite.getChannel()
-        );
-    }
-
-    private static BlockPos toBlockPos(Vec3 vec3) {
-        return new BlockPos(
-                (int) vec3.x,
-                (int) vec3.y,
-                (int) vec3.z
         );
     }
 

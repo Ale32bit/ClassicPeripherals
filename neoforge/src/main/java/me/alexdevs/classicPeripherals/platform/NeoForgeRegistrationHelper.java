@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.RegistryBuilder;
 
 import java.util.function.Supplier;
 
@@ -34,5 +35,12 @@ public class NeoForgeRegistrationHelper implements IRegistrationFactory {
                 };
             }
         };
+    }
+
+    @Override
+    public <T> Registry<T> custom(ResourceKey<Registry<T>> resourceKey, boolean sync) {
+        return new RegistryBuilder<T>(resourceKey)
+                .sync(sync)
+                .create();
     }
 }

@@ -1,6 +1,8 @@
 package me.alexdevs.classicPeripherals.platform;
 
 import me.alexdevs.classicPeripherals.platform.services.IRegistrationFactory;
+import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
+import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -32,5 +34,16 @@ public class FabricRegistrationHelper implements IRegistrationFactory {
                 };
             }
         };
+    }
+
+    @Override
+    public <T> Registry<T> custom(ResourceKey<Registry<T>> resourceKey, boolean sync) {
+        var builder = FabricRegistryBuilder.createSimple(resourceKey);
+
+        if (sync) {
+            builder = builder.attribute(RegistryAttribute.SYNCED);
+        }
+
+        return builder.buildAndRegister();
     }
 }

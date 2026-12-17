@@ -115,6 +115,6 @@ public class SatelliteSubCommand {
                 .append(" ")
                 .append(Component.literal(uuid).withStyle(Style.EMPTY.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, uuid))))
                 .append(" ")
-                .append(satellite.getRuntimeType().toString());
+                .append(satellite.getType().toString());
     }
 }

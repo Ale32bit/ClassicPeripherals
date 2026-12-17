@@ -12,8 +12,9 @@ import dan200.computercraft.core.util.Colour;
 import dan200.computercraft.shared.pocket.items.PocketComputerItem;
 import dan200.computercraft.shared.turtle.items.TurtleItem;
 import dan200.computercraft.shared.util.DataComponentUtil;
+import me.alexdevs.classicPeripherals.api.ModRegistries;
+import me.alexdevs.classicPeripherals.api.SatelliteType;
 import me.alexdevs.classicPeripherals.client.render.blockentity.SatelliteLauncherRenderer;
-import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
 import me.alexdevs.classicPeripherals.peripherals.ban.BanModem;
 import me.alexdevs.classicPeripherals.peripherals.crypto.full.CryptographicAcceleratorBlock;
 import me.alexdevs.classicPeripherals.peripherals.crypto.full.CryptographicAcceleratorBlockEntity;
@@ -50,6 +51,10 @@ import me.alexdevs.classicPeripherals.peripherals.satellite.dish.upgrades.Turtle
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlock;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlockEntity;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.screen.SatelliteLauncherMenu;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
+import me.alexdevs.classicPeripherals.peripherals.satellite.satellites.CpuSatellite;
+import me.alexdevs.classicPeripherals.peripherals.satellite.satellites.GpsSatellite;
+import me.alexdevs.classicPeripherals.peripherals.satellite.satellites.RelaySatellite;
 import me.alexdevs.classicPeripherals.peripherals.scanner.ScannerBlock;
 import me.alexdevs.classicPeripherals.peripherals.scanner.ScannerBlockEntity;
 import me.alexdevs.classicPeripherals.peripherals.scanner.screen.ScannerMenu;
@@ -92,7 +97,7 @@ public class ModRegistry {
     private static final Registrar<MenuType<?>> MENUS = Services.REGISTRATION.create(Registries.MENU, ClassicPeripherals.MOD_ID);
     private static final Registrar<DataComponentType<?>> COMPONENTS = Services.REGISTRATION.create(Registries.DATA_COMPONENT_TYPE, ClassicPeripherals.MOD_ID);
     private static final Registrar<SoundEvent> SOUNDS = Services.REGISTRATION.create(Registries.SOUND_EVENT, ClassicPeripherals.MOD_ID);
-
+    private static final Registrar<SatelliteType<? extends Satellite>> SATELLITES = Services.REGISTRATION.create(ModRegistries.SATELLITE_KEY, ClassicPeripherals.MOD_ID);
     public static final RegistrySupplier<CreativeModeTab> CREATIVE_TAB = Services.REGISTRATION.create(Registries.CREATIVE_MODE_TAB, ClassicPeripherals.MOD_ID)
             .register("classicperipherals", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                     .title(Component.translatable("itemGroup.classicperipherals"))
@@ -277,17 +282,17 @@ public class ModRegistry {
                 .stacksTo(1)
         ));
 
-        public static final RegistrySupplier<SatelliteItem> RELAY_SATELLITE = register("satellite_relay", () -> new SatelliteItem(Satellite.RuntimeType.relay, new Item.Properties()
+        public static final RegistrySupplier<SatelliteItem> RELAY_SATELLITE = register("satellite_relay", () -> new SatelliteItem(Satellites.RELAY.get(), new Item.Properties()
                 .stacksTo(1)
                 .rarity(Rarity.RARE)
         ));
 
-        public static final RegistrySupplier<SatelliteItem> GPS_SATELLITE = register("satellite_gps", () -> new SatelliteItem(Satellite.RuntimeType.gps, new Item.Properties()
+        public static final RegistrySupplier<SatelliteItem> GPS_SATELLITE = register("satellite_gps", () -> new SatelliteItem(Satellites.GPS.get(), new Item.Properties()
                 .stacksTo(1)
                 .rarity(Rarity.RARE)
         ));
 
-        public static final RegistrySupplier<SatelliteItem> CPU_SATELLITE = register("satellite_cpu", () -> new SatelliteItem(Satellite.RuntimeType.cpu, new Item.Properties()
+        public static final RegistrySupplier<SatelliteItem> CPU_SATELLITE = register("satellite_cpu", () -> new SatelliteItem(Satellites.CPU.get(), new Item.Properties()
                 .stacksTo(1)
                 .rarity(Rarity.RARE)
         ));
@@ -468,8 +473,7 @@ public class ModRegistry {
         public static final RegistrySupplier<SoundEvent> SATELLITE_LAUNCH = register("satellite_launch");
 
         private static RegistrySupplier<SoundEvent> register(String path) {
-            var id = ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, path);
-            return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(id));
+            return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(ClassicPeripherals.ID.withPath(path)));
         }
 
         static void initialize() {
@@ -477,7 +481,16 @@ public class ModRegistry {
     }
 
     public static class DamageTypes {
-        public static final ResourceKey<DamageType> SATELLITE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(ClassicPeripherals.MOD_ID, "satellite"));
+        public static final ResourceKey<DamageType> SATELLITE = ResourceKey.create(Registries.DAMAGE_TYPE, ClassicPeripherals.ID.withPath("satellite"));
+
+        static void initialize() {
+        }
+    }
+
+    public static class Satellites {
+        public static final RegistrySupplier<SatelliteType<RelaySatellite>> RELAY = SATELLITES.register("relay", () -> new SatelliteType<>(RelaySatellite::new, true, false));
+        public static final RegistrySupplier<SatelliteType<GpsSatellite>> GPS = SATELLITES.register("gps", () -> new SatelliteType<>(GpsSatellite::new, false, false));
+        public static final RegistrySupplier<SatelliteType<CpuSatellite>> CPU = SATELLITES.register("cpu", () -> new SatelliteType<>(CpuSatellite::new,true, false));
 
         static void initialize() {
         }
@@ -495,5 +508,6 @@ public class ModRegistry {
         Screens.initialize();
         Sounds.initialize();
         DamageTypes.initialize();
+        Satellites.initialize();
     }
 }

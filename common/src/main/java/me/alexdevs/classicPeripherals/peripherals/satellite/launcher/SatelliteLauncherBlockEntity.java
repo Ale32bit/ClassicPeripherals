@@ -2,6 +2,7 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.launcher;
 
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
+import me.alexdevs.classicPeripherals.api.SatelliteType;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
 import me.alexdevs.classicPeripherals.peripherals.satellite.SatelliteItem;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.screen.SatelliteLauncherMenu;
@@ -15,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -77,7 +79,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
 
     private boolean launching = false;
     public int launchTime = 0;
-    public String satelliteType = null;
+    public ResourceLocation satelliteType = null;
     private Satellite launchingSat = null;
 
     public SatelliteLauncherBlockEntity(BlockPos pos, BlockState blockState) {
@@ -203,7 +205,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         satelliteStack.shrink(1);
 
         var network = ClassicPeripherals.getSatelliteNetwork();
-        var satellite = new Satellite(network, uuid, new BlockPos(x, y, z), (ServerLevel) this.getLevel(), satItem.getType());
+        var satellite = satItem.getType().build(network, uuid, new BlockPos(x, y, z), (ServerLevel) this.getLevel());
         satellite.setChannel(channel);
         satellite.setRunning(false);
         network.addSatellite(satellite);
@@ -254,7 +256,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         return ReadyResult.READY;
     }
 
-    public Optional<Satellite.RuntimeType> getMode() {
+    public Optional<SatelliteType<? extends Satellite>> getSatelliteType() {
         if (satelliteStack.isEmpty()) {
             return Optional.empty();
         }
@@ -329,7 +331,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         var nbt = new CompoundTag();
         nbt.putBoolean("Launching", launching);
         nbt.putInt("LaunchTime", launchTime);
-        getMode().ifPresent(runtimeType -> nbt.putString("SatelliteType", runtimeType.name()));
+        getSatelliteType().ifPresent(runtimeType -> nbt.putString("SatelliteType", runtimeType.getId().toString()));
         return nbt;
     }
 
@@ -462,7 +464,8 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         }
 
         if (nbt.contains("SatelliteType")) {
-            satelliteType = nbt.getString("SatelliteType");
+            var type = nbt.getString("SatelliteType");
+            satelliteType = ResourceLocation.tryParse(type);
         }
     }
 }
