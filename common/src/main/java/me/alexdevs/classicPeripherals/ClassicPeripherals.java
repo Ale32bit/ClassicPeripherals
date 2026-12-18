@@ -1,22 +1,18 @@
 package me.alexdevs.classicPeripherals;
 
 import com.mojang.brigadier.CommandDispatcher;
-import me.alexdevs.classicPeripherals.api.SatelliteType;
 import me.alexdevs.classicPeripherals.command.ClassicPeripheralsCommand;
-import me.alexdevs.classicPeripherals.peripherals.radio.network.RadioNetwork;
 import me.alexdevs.classicPeripherals.core.StateSaverAndLoader;
-import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteNetwork;
 import me.alexdevs.classicPeripherals.network.S2CConfigurationPayload;
 import me.alexdevs.classicPeripherals.peripherals.nfc.luaApi.PocketNfcAccess;
+import me.alexdevs.classicPeripherals.peripherals.radio.network.RadioNetwork;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteNetwork;
 import me.alexdevs.classicPeripherals.platform.Services;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -25,12 +21,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 public class ClassicPeripherals {
     public static final String MOD_ID = "classicperipherals";
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MOD_ID, "mod");
+
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     public static final ClassicPeripheralsConfig CONFIG = ClassicPeripheralsConfig.createToml(
             Services.PLATFORM.getConfigDir(),
@@ -115,5 +115,12 @@ public class ClassicPeripherals {
 
     public static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context, Commands.CommandSelection environment) {
         ClassicPeripheralsCommand.register(dispatcher, context, environment);
+    }
+
+    public static void onServerSave(MinecraftServer server) {
+        var network = getSatelliteNetwork();
+        if(network != null) {
+            network.saveStates(server);
+        }
     }
 }

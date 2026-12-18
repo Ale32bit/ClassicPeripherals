@@ -23,41 +23,47 @@ public class SatelliteNetwork {
     public void load(MinecraftServer server) {
         for (var level : server.getAllLevels()) {
             var state = getStateManager(level);
-            var levelSatellites = getSatellites(level);
+            var levelDevices = getDevices(level);
 
             var stateMap = state.getData();
 
             stateMap.forEach((pos, satelliteState) -> {
                 var satellite = satelliteState.type().build(this, satelliteState.uuid(), satelliteState.pos(), level);
                 satellite.setChannel(satelliteState.channel());
-                levelSatellites.add(satellite);
+                levelDevices.add(satellite);
                 getMap(level).put(Point2i.of(satelliteState.pos()), satellite);
             });
         }
     }
 
-    public void addSatellite(SatelliteDevice satellite) {
-        var satellites = getSatellites(satellite.getLevel());
-        satellites.add(satellite);
+    public void saveStates(MinecraftServer server) {
+        for (var level : server.getAllLevels()) {
+            getLevelSatellites(level).forEach(Satellite::saveState);
+        }
+    }
 
-        if (satellite instanceof Satellite sat) {
+    public void addSatellite(SatelliteDevice device) {
+        var devices = getDevices(device.getLevel());
+        devices.add(device);
+
+        if (device instanceof Satellite sat) {
             var satelliteState = toSatelliteState(sat);
-            getMap(satellite.getLevel()).put(Point2i.of(satelliteState.pos()), sat);
-            var stateManager = getStateManager(satellite.getLevel());
+            getMap(device.getLevel()).put(Point2i.of(satelliteState.pos()), sat);
+            var stateManager = getStateManager(device.getLevel());
             stateManager.getData().put(satelliteState.pos(), satelliteState);
             stateManager.setDirty();
         }
     }
 
-    public void removeSatellite(SatelliteDevice satellite) {
-        var satellites = getSatellites(satellite.getLevel());
-        satellites.remove(satellite);
+    public void removeSatellite(SatelliteDevice device) {
+        var devices = getDevices(device.getLevel());
+        devices.remove(device);
 
-        if (satellite instanceof Satellite sat) {
+        if (device instanceof Satellite sat) {
             var satelliteState = toSatelliteState(sat);
-            var map = getMap(satellite.getLevel());
+            var map = getMap(device.getLevel());
             map.remove(Point2i.of(satelliteState.pos()));
-            var stateManager = getStateManager(satellite.getLevel());
+            var stateManager = getStateManager(device.getLevel());
             stateManager.getData().remove(satelliteState.pos());
             stateManager.setDirty();
         }
@@ -118,9 +124,9 @@ public class SatelliteNetwork {
     }
 
     public void tick(ServerLevel level) {
-        var satellites = getSatellites(level);
-        for (SatelliteDevice satellite : satellites) {
-            if(satellite.shouldTick()) {
+        var devices = getDevices(level);
+        for (SatelliteDevice satellite : devices) {
+            if (satellite.shouldTick()) {
                 satellite.tick(level);
             }
         }
@@ -131,11 +137,11 @@ public class SatelliteNetwork {
         var level = source.getLevel();
         var sourcePosition = source.getPosition();
         var sourceRange = source.getRange();
-        var satellites = getSatellites(level);
+        var devices = getDevices(level);
 
         var flatSource = flatPosition(sourcePosition);
 
-        var receivers = satellites.stream()
+        var receivers = devices.stream()
                 .filter(receiver
                         -> receiver.getChannel() == channel // same channel
                         && !receiver.equals(source) // not source
@@ -152,7 +158,7 @@ public class SatelliteNetwork {
         }
     }
 
-    private Set<SatelliteDevice> getSatellites(@NotNull ServerLevel level) {
+    private Set<SatelliteDevice> getDevices(@NotNull ServerLevel level) {
         return levels.computeIfAbsent(level, l -> Collections.newSetFromMap(new ConcurrentHashMap<>()));
     }
 

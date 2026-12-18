@@ -56,4 +56,12 @@ public class Machine {
     public Optional<Trap> getTrap() {
         return Optional.ofNullable(trap);
     }
+
+    public void loadFirmware(byte[] firmware) {
+        try {
+            memory.write(0, firmware, 0, firmware.length);
+        } catch (Trap trap) {
+            halt(trap);
+        }
+    }
 }

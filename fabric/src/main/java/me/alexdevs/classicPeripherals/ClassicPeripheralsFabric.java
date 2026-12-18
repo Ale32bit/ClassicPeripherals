@@ -54,6 +54,8 @@ public class ClassicPeripheralsFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(ClassicPeripherals::onServerStopped);
         ServerTickEvents.START_SERVER_TICK.register(ClassicPeripherals::tick);
         ServerTickEvents.START_WORLD_TICK.register(ClassicPeripherals::levelTick);
+        ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> ClassicPeripherals.onServerSave(server));
+
 
         PayloadTypeRegistry.playS2C().register(S2CConfigurationPayload.TYPE, S2CConfigurationPayload.CODEC);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

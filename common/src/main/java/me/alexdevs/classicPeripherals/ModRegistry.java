@@ -1,6 +1,7 @@
 package me.alexdevs.classicPeripherals;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dan200.computercraft.api.ComputerCraftAPI;
 import dan200.computercraft.api.component.ComputerComponents;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
@@ -15,6 +16,7 @@ import dan200.computercraft.shared.util.DataComponentUtil;
 import me.alexdevs.classicPeripherals.api.ModRegistries;
 import me.alexdevs.classicPeripherals.api.SatelliteType;
 import me.alexdevs.classicPeripherals.client.render.blockentity.SatelliteLauncherRenderer;
+import me.alexdevs.classicPeripherals.core.riscv.Serializer;
 import me.alexdevs.classicPeripherals.peripherals.ban.BanModem;
 import me.alexdevs.classicPeripherals.peripherals.crypto.full.CryptographicAcceleratorBlock;
 import me.alexdevs.classicPeripherals.peripherals.crypto.full.CryptographicAcceleratorBlockEntity;
@@ -66,7 +68,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
@@ -86,6 +87,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 
+import java.nio.ByteBuffer;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -430,6 +432,24 @@ public class ModRegistry {
         public static final RegistrySupplier<DataComponentType<Boolean>> ON = register("on",
                 DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
 
+        public static final RegistrySupplier<DataComponentType<String>> FIRMWARE = register("firmware",
+                DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+
+        public static final Codec<Serializer.State> CPU_STATE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                        Codec.STRING.fieldOf("memory").forGetter(Serializer.State::memory),
+                        Codec.INT.listOf().fieldOf("registers").forGetter(Serializer.State::registers),
+                        Codec.INT.fieldOf("pc").forGetter(Serializer.State::pc),
+                        Codec.BOOL.fieldOf("halted").forGetter(Serializer.State::halted),
+                        Codec.INT.fieldOf("trapCause").forGetter(Serializer.State::trapCause),
+                        Codec.INT.fieldOf("trapValue").forGetter(Serializer.State::trapValue)
+                )
+                .apply(instance, Serializer.State::new));
+
+        public static final RegistrySupplier<DataComponentType<Serializer.State>> CPU_STATE = register("cpu_state",
+                DataComponentType.<Serializer.State>builder()
+                        .persistent(CPU_STATE_CODEC)
+                        .build());
+
         private static <T> RegistrySupplier<DataComponentType<T>> register(String name, DataComponentType<T> type) {
             return COMPONENTS.register(name, () -> type);
         }
@@ -490,7 +510,7 @@ public class ModRegistry {
     public static class Satellites {
         public static final RegistrySupplier<SatelliteType<RelaySatellite>> RELAY = SATELLITES.register("relay", () -> new SatelliteType<>(RelaySatellite::new, true, false));
         public static final RegistrySupplier<SatelliteType<GpsSatellite>> GPS = SATELLITES.register("gps", () -> new SatelliteType<>(GpsSatellite::new, false, false));
-        public static final RegistrySupplier<SatelliteType<CpuSatellite>> CPU = SATELLITES.register("cpu", () -> new SatelliteType<>(CpuSatellite::new,true, false));
+        public static final RegistrySupplier<SatelliteType<CpuSatellite>> CPU = SATELLITES.register("cpu", () -> new SatelliteType<>(CpuSatellite::new, true, true));
 
         static void initialize() {
         }

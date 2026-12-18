@@ -6,14 +6,12 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.UuidArgument;
-import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.*;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.List;
@@ -111,10 +109,18 @@ public class SatelliteSubCommand {
         var pos = String.format("%d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ());
         var uuid = satellite.getUUID().toString();
         return Component.empty()
-                .append(Component.literal(String.format("[%s]", pos)).withStyle(Style.EMPTY.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, pos))))
+                .append(Component.literal(String.format("[%s]", pos))
+                        .withStyle(Style.EMPTY
+                                .withColor(ChatFormatting.GRAY)
+                                .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, pos))))
                 .append(" ")
-                .append(Component.literal(uuid).withStyle(Style.EMPTY.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, uuid))))
+                .append(Component.literal(uuid)
+                        .withStyle(Style.EMPTY
+                                .withColor(ChatFormatting.BLUE)
+                                .withUnderlined(true)
+                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy UUID")))
+                                .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, uuid))))
                 .append(" ")
-                .append(satellite.getType().toString());
+                .append(satellite.getType().getId().toString());
     }
 }

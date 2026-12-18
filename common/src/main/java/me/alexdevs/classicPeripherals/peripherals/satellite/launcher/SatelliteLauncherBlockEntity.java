@@ -3,9 +3,9 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.launcher;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.api.SatelliteType;
-import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
 import me.alexdevs.classicPeripherals.peripherals.satellite.SatelliteItem;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.screen.SatelliteLauncherMenu;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
 import me.alexdevs.classicPeripherals.utils.Point2i;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -30,9 +30,11 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import org.apache.commons.codec.binary.Base64;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -81,6 +83,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
     public int launchTime = 0;
     public ResourceLocation satelliteType = null;
     private Satellite launchingSat = null;
+    private byte[] firmware = null;
 
     public SatelliteLauncherBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModRegistry.TileEntities.SATELLITE_LAUNCHER.get(), pos, blockState);
@@ -194,8 +197,6 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         var y = getTargetY();
         var z = this.getBlockPos().getZ();
 
-        var uuid = UUID.randomUUID();
-
         if (!(satelliteStack.getItem() instanceof SatelliteItem satItem)) {
             return Optional.empty();
         }
@@ -205,9 +206,16 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         satelliteStack.shrink(1);
 
         var network = ClassicPeripherals.getSatelliteNetwork();
+        var uuid = UUID.randomUUID();
         var satellite = satItem.getType().build(network, uuid, new BlockPos(x, y, z), (ServerLevel) this.getLevel());
         satellite.setChannel(channel);
         satellite.setRunning(false);
+
+        if (satellite.getType().supportsFirmware() && firmware != null) {
+            satellite.set(ModRegistry.DataComponents.FIRMWARE.get(), Base64.encodeBase64String(firmware));
+            firmware = null;
+        }
+
         network.addSatellite(satellite);
         launchingSat = satellite;
 
@@ -276,27 +284,80 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         return channel;
     }
 
-    public boolean destroy(UUID id) {
-        var level = getLevel();
-        var network = ClassicPeripherals.getSatelliteNetwork();
-        Objects.requireNonNull(network);
-        var satellite = network.getSatellite((ServerLevel) level, id);
+    public void setFirmware(String firmware) {
+        this.firmware = firmware.getBytes(StandardCharsets.ISO_8859_1);
+    }
 
+    public void setFirmware(byte[] firmware) {
+        this.firmware = firmware;
+    }
+
+    // OTA firmware flashing
+    public boolean flashFirmware(UUID uuid, String firmware) {
+        var bin = firmware.getBytes(StandardCharsets.ISO_8859_1);
+        var satellite = getSatellite(uuid);
         if (satellite.isEmpty()) {
             return false;
         }
 
-        var satChunk = new ChunkPos(satellite.get().getBlockPos());
-        var thisChunk = new ChunkPos(this.getBlockPos());
+        if (!satellite.get().getType().supportsFirmware()) {
+            return false;
+        }
 
-        if (satChunk.x != thisChunk.x || satChunk.z != thisChunk.z) {
+        satellite.get().set(ModRegistry.DataComponents.FIRMWARE.get(), Base64.encodeBase64String(bin));
+
+        return true;
+    }
+
+    public void restart(UUID uuid) {
+        var satellite = getSatellite(uuid);
+        if (satellite.isEmpty()) {
+            return;
+        }
+
+        satellite.get().restart();
+    }
+
+    public boolean destroy(UUID uuid) {
+        var satellite = getSatellite(uuid);
+
+        if (satellite.isEmpty()) {
             return false;
         }
 
         satellite.get().destroy(this, false);
 
         return true;
+    }
 
+    public Object[] getStatus(UUID uuid) {
+        var satellite = getSatellite(uuid);
+
+        if (satellite.isEmpty()) {
+            return new Object[]{false};
+        }
+
+        return satellite.get().getStatus();
+    }
+
+    private Optional<Satellite> getSatellite(UUID uuid) {
+        var level = getLevel();
+        var network = ClassicPeripherals.getSatelliteNetwork();
+        Objects.requireNonNull(network);
+        var satellite = network.getSatellite((ServerLevel) level, uuid);
+
+        if (satellite.isEmpty()) {
+            return Optional.empty();
+        }
+
+        var satChunk = new ChunkPos(satellite.get().getBlockPos());
+        var thisChunk = new ChunkPos(this.getBlockPos());
+
+        if (satChunk.x != thisChunk.x || satChunk.z != thisChunk.z) {
+            return Optional.empty();
+        }
+
+        return satellite;
     }
 
     private void markUpdated() {

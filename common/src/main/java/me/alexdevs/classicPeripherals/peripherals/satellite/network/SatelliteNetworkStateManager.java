@@ -57,6 +57,7 @@ public class SatelliteNetworkStateManager extends SavedData {
             var type = ModRegistries.SATELLITES.get(ResourceLocation.tryParse(typeId));
 
             if (type == null) {
+                ClassicPeripherals.LOGGER.error("Unknown satellite type: {}", typeId);
                 // todo: log
             } else {
                 state.data.put(posKey, new SatelliteState(uuid, pos, type, channel));

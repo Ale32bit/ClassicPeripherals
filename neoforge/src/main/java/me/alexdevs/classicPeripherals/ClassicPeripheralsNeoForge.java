@@ -11,10 +11,11 @@ import me.alexdevs.classicPeripherals.platform.NeoForgeRegistrationHelper;
 import me.alexdevs.classicPeripherals.platform.PeripheralProvider;
 import me.alexdevs.classicPeripherals.platform.PeripheralRegistrar;
 import me.alexdevs.classicPeripherals.platform.UpgradeRegistrar;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -25,6 +26,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -52,6 +54,7 @@ public class ClassicPeripheralsNeoForge {
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
         NeoForge.EVENT_BUS.addListener(this::onCommandRegistration);
         NeoForge.EVENT_BUS.addListener(this::registerRegistries);
+        NeoForge.EVENT_BUS.addListener(this::onServerSave);
 
         if (FMLEnvironment.dist.isClient()) {
             new ClassicPeripheralsClientNeoForge(modBus);
@@ -88,7 +91,6 @@ public class ClassicPeripheralsNeoForge {
             }
         });
     }
-
 
 
     @EventBusSubscriber(modid = ClassicPeripherals.MOD_ID)
@@ -136,5 +138,12 @@ public class ClassicPeripheralsNeoForge {
 
     private void onCommandRegistration(RegisterCommandsEvent event) {
         ClassicPeripherals.registerCommand(event.getDispatcher(), event.getBuildContext(), event.getCommandSelection());
+    }
+
+    private void onServerSave(LevelEvent.Save event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            if(level.dimension() == Level.OVERWORLD)
+                ClassicPeripherals.onServerSave(event.getLevel().getServer());
+        }
     }
 }

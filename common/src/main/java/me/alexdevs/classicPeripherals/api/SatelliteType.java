@@ -11,25 +11,26 @@ import java.util.UUID;
 public class SatelliteType<T extends Satellite> {
     private final Factory<T> factory;
     private final boolean canReceive;
-    private final boolean hasFirmware;
-    public SatelliteType(Factory<T> factory, boolean canReceive, boolean hasFirmware) {
+    private final boolean supportsFirmware;
+    public SatelliteType(Factory<T> factory, boolean canReceive, boolean supportsFirmware) {
         this.factory = factory;
         this.canReceive = canReceive;
-        this.hasFirmware = hasFirmware;
+        this.supportsFirmware = supportsFirmware;
     }
 
     public boolean canReceive() {
         return canReceive;
     }
 
-    public boolean hasFirmware() {
-        return hasFirmware;
+    public boolean supportsFirmware() {
+        return supportsFirmware;
     }
 
     @Override
     public String toString() {
         return "SatelliteType{" +
                 "canReceive=" + canReceive +
+                ", supportsFirmware=" + supportsFirmware +
                 '}';
     }
 

@@ -1,82 +1,47 @@
 package me.alexdevs.classicPeripherals.core.riscv;
 
+import org.apache.commons.codec.binary.Base64;
 import org.bouncycastle.util.Arrays;
-import org.bouncycastle.util.encoders.Base64;
 
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import org.jspecify.annotations.Nullable;
+import java.util.List;
+import java.util.stream.IntStream;
 
 public class Serializer {
-    public record State(byte[] memory, int[] registers, int pc, boolean halted, @Nullable Trap trap) {
-        public String toJson() {
-            var gson = new GsonBuilder()
-                    .disableHtmlEscaping()
-                    .create();
-
-            var obj = new JsonObject();
-            obj.addProperty("memory", Base64.toBase64String(memory));
-            var regs = new JsonArray(registers.length);
-            for (int i = 0; i < registers.length; i++) {
-                regs.add(registers[i]);
-            }
-            obj.add("registers", regs);
-            obj.addProperty("pc", pc);
-            obj.addProperty("halted", halted);
-            obj.addProperty("trapCause", trap != null ? trap.cause.code : null);
-            obj.addProperty("trapValue", trap != null ? trap.value : null);
-
-            return gson.toJson(obj);
-        }
-
-        public static State fromJson(String json) {
-            var obj = (JsonObject) JsonParser.parseString(json);
-            var regsObj = obj.getAsJsonArray("registers");
-            var regs = new int[regsObj.size()];
-
-            for (var i = 0; i < regsObj.size(); i++) {
-                regs[i] = regsObj.get(i).getAsInt();
-            }
-
-            var trapCause = obj.get("trapCause");
-            var trapValue = obj.get("trapValue");
-            Trap trap = trapCause != null && trapValue != null
-                    ? new Trap(Trap.Cause.fromCode(trapCause.getAsInt()), trapValue.getAsInt())
-                    : null;
-
-            return new State(
-                    Base64.decode(obj.get("memory").getAsString()),
-                    regs,
-                    obj.get("pc").getAsInt(),
-                    obj.get("halted").getAsBoolean(),
-                    trap);
-        }
+    public record State(String memory, List<Integer> registers, int pc, boolean halted, int trapCause,
+                        int trapValue) {
     }
 
     public static State serialize(Machine machine) {
         var memory = Arrays.clone(machine.memory.backing());
-        var registers = Arrays.clone(machine.cpu().registers.raw());
+        var registers = IntStream.of(machine.cpu().registers.raw()).boxed().toList();
+
+        var trapCause = 0;
+        var trapValue = 0;
+
+        if (machine.getTrap().isPresent()) {
+            trapCause = machine.getTrap().get().cause.code;
+            trapValue = machine.getTrap().get().value;
+        }
 
         return new State(
-                memory,
+                Base64.encodeBase64String(memory),
                 registers,
                 machine.cpu().pc,
                 machine.isHalted(),
-                machine.getTrap().orElse(null));
+                trapCause, trapValue);
     }
 
     public static Machine deserialize(State state) {
         var machine = new Machine();
-        machine.memory().restore(state.memory);
+        machine.memory().restore(Base64.decodeBase64(state.memory));
         machine.cpu().pc = state.pc;
         var registers = machine.cpu().registers.raw();
-        for (var i = 0; i < state.registers.length; i++) {
-            registers[i] = state.registers[i];
+        for (var i = 0; i < state.registers.size(); i++) {
+            registers[i] = state.registers.get(i);
         }
         if (state.halted) {
-            machine.halt(state.trap);
+            var trap = new Trap(Trap.Cause.fromCode(state.trapCause), state.trapValue);
+            machine.halt(trap);
         }
         return machine;
     }

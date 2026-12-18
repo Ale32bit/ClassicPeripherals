@@ -4,7 +4,6 @@ import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
 import dan200.computercraft.api.peripheral.IPeripheral;
-import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteNetwork;
 import me.alexdevs.classicPeripherals.utils.LuaUtils;
 import org.jspecify.annotations.NonNull;
@@ -51,8 +50,8 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
         );
     }
 
-    @LuaFunction
-    public final String getId() {
+    @LuaFunction("getType")
+    public final String getSatelliteType() {
         var mode = launcher.getSatelliteType();
         return mode.map(n -> n.getId().toString()).orElse(null);
     }
@@ -70,17 +69,53 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
 
     @LuaFunction
     public final void setFirmware(String firmware) throws LuaException {
-        if (launcher.getSatelliteType().isEmpty() || launcher.getSatelliteType().get().hasFirmware()) {
+        if(launcher.getSatelliteType().isEmpty())
+        {
+            throw new LuaException("Satellite not found");
+        }
+
+        if (!launcher.getSatelliteType().get().supportsFirmware()) {
             throw new LuaException("Satellite does not accept firmware");
         }
-        // todo: implement runtime
+
+        launcher.setFirmware(firmware);
     }
 
-    @LuaFunction
+    @LuaFunction(mainThread = true)
     public final boolean destroy(String uuid) throws LuaException {
         try {
             var id = UUID.fromString(uuid);
             return launcher.destroy(id);
+        } catch (IllegalArgumentException e) {
+            throw new LuaException("Could not parse UUID");
+        }
+    }
+
+    @LuaFunction
+    public final Object[] getStatus(String uuid) throws LuaException {
+        try {
+            var id = UUID.fromString(uuid);
+            return launcher.getStatus(id);
+        } catch (IllegalArgumentException e) {
+            throw new LuaException("Could not parse UUID");
+        }
+    }
+
+    @LuaFunction
+    public final boolean update(String uuid, String firmware) throws LuaException {
+        try {
+            var id = UUID.fromString(uuid);
+            return launcher.flashFirmware(id, firmware);
+        } catch (IllegalArgumentException e) {
+            throw new LuaException("Could not parse UUID");
+        }
+    }
+
+    @LuaFunction(mainThread = true)
+    public final void restart(String uuid) throws LuaException {
+        try {
+            var id = UUID.fromString(uuid);
+            launcher.restart(id);
         } catch (IllegalArgumentException e) {
             throw new LuaException("Could not parse UUID");
         }

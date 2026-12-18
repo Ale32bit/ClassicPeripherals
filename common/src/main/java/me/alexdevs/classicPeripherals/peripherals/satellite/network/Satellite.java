@@ -3,9 +3,12 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.network;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.api.SatelliteType;
-import me.alexdevs.classicPeripherals.core.riscv.Machine;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentHolder;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -19,12 +22,13 @@ import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.UUID;
 
-public abstract class Satellite extends SatelliteDevice {
+public abstract class Satellite extends SatelliteDevice implements DataComponentHolder {
     public static final int MAX_DATA_QUEUE_SIZE = 255;
     protected final static RandomSource random = RandomSource.create();
 
@@ -38,6 +42,7 @@ public abstract class Satellite extends SatelliteDevice {
     protected int destructionTime = 0;
     protected Object destructionSource = null;
     protected boolean running = true;
+    protected final PatchedDataComponentMap components;
 
     public Satellite(SatelliteType<? extends Satellite> type, SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
         super(network, SatelliteDeviceType.SATELLITE);
@@ -46,6 +51,9 @@ public abstract class Satellite extends SatelliteDevice {
         this.uuid = uuid;
         this.position = position;
         this.level = level;
+
+        components = new PatchedDataComponentMap(DataComponentMap.EMPTY);
+        SatelliteStateLoader.loadState(this);
     }
 
     public UUID getUUID() {
@@ -54,6 +62,19 @@ public abstract class Satellite extends SatelliteDevice {
 
     public SatelliteType<? extends Satellite> getType() {
         return type;
+    }
+
+    @Override
+    public @NonNull DataComponentMap getComponents() {
+        return components;
+    }
+
+    public <T> void set(DataComponentType<T> component, T value) {
+        components.set(component, value);
+    }
+
+    public <T> void remove(DataComponentType<T> component) {
+        components.remove(component);
     }
 
     @Override
@@ -113,6 +134,14 @@ public abstract class Satellite extends SatelliteDevice {
         return level;
     }
 
+    public void saveState() {
+        SatelliteStateLoader.saveState(this);
+    }
+
+    public Object[] getStatus() {
+        return new Object[]{running};
+    }
+
     public void destroy(Object source, boolean instant) {
         destructionPending = true;
         if (instant) {
@@ -165,6 +194,10 @@ public abstract class Satellite extends SatelliteDevice {
                 4.0F,
                 false,
                 Level.ExplosionInteraction.MOB);
+    }
+
+    public void restart() {
+        
     }
 
     private static class ExplosionCalculator extends ExplosionDamageCalculator {
