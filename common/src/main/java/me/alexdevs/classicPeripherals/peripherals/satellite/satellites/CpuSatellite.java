@@ -6,6 +6,7 @@ import me.alexdevs.classicPeripherals.core.riscv.Machine;
 import me.alexdevs.classicPeripherals.core.riscv.Serializer;
 import me.alexdevs.classicPeripherals.core.riscv.Trap;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteDevice;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteNetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +19,6 @@ public class CpuSatellite extends Satellite {
     protected Machine machine;
     protected long timeTaken;
     private int restartTime = 0;
-
     private int sleepTime = 0;
 
     public CpuSatellite(SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
@@ -40,20 +40,21 @@ public class CpuSatellite extends Satellite {
             restart();
         }
 
-
-        if (sleepTime > 0) {
-            sleepTime--;
-        } else {
-            var startTime = System.nanoTime();
-            var ok = machine.run(ClassicPeripherals.CONFIG.satelliteCpuCycles / 20);
-            var endTime = System.nanoTime();
-            timeTaken = endTime - startTime;
-            if (!ok) {
-                restartTime = 100; // 5 seconds
+        if (sleepTime >= 0) {
+            if (sleepTime == 0) {
+                machine.resume();
             }
+            sleepTime--;
         }
 
 
+        var startTime = System.nanoTime();
+        var ok = machine.run(ClassicPeripherals.CONFIG.satelliteCpuCycles / 20);
+        var endTime = System.nanoTime();
+        timeTaken = endTime - startTime;
+        if (!ok) {
+            restartTime = 100; // 5 seconds
+        }
     }
 
     @Override
@@ -81,6 +82,12 @@ public class CpuSatellite extends Satellite {
     public void restart() {
         machine = createMachine();
         declareSystemCalls();
+    }
+
+    @Override
+    public void onDataReceived(String data, SatelliteDevice source) {
+        super.onDataReceived(data, source);
+        machine.resume();
     }
 
     public Machine getMachine() {
@@ -112,15 +119,16 @@ public class CpuSatellite extends Satellite {
 
     private void declareSystemCalls() {
         machine.setCall(0, this::halt); // halt()
-        machine.setCall(1, this::sleep); // sleep(ticks)
-        machine.setCall(2, this::time); // time(): int
-        machine.setCall(3, this::random); // random(): int
-        machine.setCall(4, this::send); // send(address, length)
-        machine.setCall(5, this::receive); // receive(address, length): int
-        machine.setCall(6, this::available); // available(): int
-        machine.setCall(7, this::size); // size(): int
-        machine.setCall(8, this::setChannel); // setChannel(channel)
-        machine.setCall(9, this::getChannel); // getChannel(): int
+        machine.setCall(1, this::poll); // poll(): int
+        machine.setCall(2, this::sleep); // sleep(ticks)
+        machine.setCall(3, this::time); // time(): int
+        machine.setCall(4, this::random); // random(): int
+        machine.setCall(5, this::send); // send(address, length)
+        machine.setCall(6, this::receive); // receive(address, length): int
+        machine.setCall(7, this::available); // available(): int
+        machine.setCall(8, this::size); // size(): int
+        machine.setCall(9, this::setChannel); // setChannel(channel)
+        machine.setCall(10, this::getChannel); // getChannel(): int
     }
 
     // Syscalls
@@ -128,6 +136,13 @@ public class CpuSatellite extends Satellite {
     // halt(): void - Stop the machine and restarts later on
     private int halt(Machine machine, int[] args) {
         machine.halt(null);
+        return 0;
+    }
+
+    // poll(): void - Wait for something to happen
+    // todo: add a return value to represent the source of the wake up
+    private int poll(Machine machine, int[] args) {
+        machine.pause();
         return 0;
     }
 

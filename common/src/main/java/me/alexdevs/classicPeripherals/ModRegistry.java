@@ -439,6 +439,7 @@ public class ModRegistry {
                         Codec.STRING.fieldOf("memory").forGetter(Serializer.State::memory),
                         Codec.INT.listOf().fieldOf("registers").forGetter(Serializer.State::registers),
                         Codec.INT.fieldOf("pc").forGetter(Serializer.State::pc),
+                        Codec.BOOL.fieldOf("paused").forGetter(Serializer.State::paused),
                         Codec.BOOL.fieldOf("halted").forGetter(Serializer.State::halted),
                         Codec.INT.fieldOf("trapCause").forGetter(Serializer.State::trapCause),
                         Codec.INT.fieldOf("trapValue").forGetter(Serializer.State::trapValue)

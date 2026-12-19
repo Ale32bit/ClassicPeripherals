@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 public class Serializer {
-    public record State(String memory, List<Integer> registers, int pc, boolean halted, int trapCause,
+    public record State(String memory, List<Integer> registers, int pc, boolean paused, boolean halted, int trapCause,
                         int trapValue) {
     }
 
@@ -27,6 +27,7 @@ public class Serializer {
                 Base64.encodeBase64String(memory),
                 registers,
                 machine.cpu().pc,
+                machine.isPaused(),
                 machine.isHalted(),
                 trapCause, trapValue);
     }
@@ -38,6 +39,9 @@ public class Serializer {
         var registers = machine.cpu().registers.raw();
         for (var i = 0; i < state.registers.size(); i++) {
             registers[i] = state.registers.get(i);
+        }
+        if (state.paused) {
+            machine.pause();
         }
         if (state.halted) {
             var trap = new Trap(Trap.Cause.fromCode(state.trapCause), state.trapValue);

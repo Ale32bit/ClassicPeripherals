@@ -9,6 +9,7 @@ public class Machine {
     protected final Memory memory = new Memory(0, 1024 * 64);
     private boolean halted = false;
     private Trap trap = null;
+    private boolean paused = false;
 
     public boolean run(int ticks) {
         if (halted) {
@@ -16,6 +17,10 @@ public class Machine {
         }
 
         for (int i = 0; i < ticks; i++) {
+            if (paused) {
+                return true;
+            }
+
             try {
                 cpu.step();
             } catch (Trap trap) {
@@ -48,9 +53,16 @@ public class Machine {
         return halted;
     }
 
+    public boolean isPaused() {
+        return paused;
+    }
+
+    public void pause() {
+        paused = true;
+    }
+
     public void resume() {
-        halted = false;
-        trap = null;
+        paused = false;
     }
 
     public Optional<Trap> getTrap() {
