@@ -27,7 +27,7 @@ public class Machine {
         return !halted;
     }
 
-    public void defineSystemCall(int code, SystemCall callback) {
+    public void setCall(int code, SystemCall callback) {
         systemCalls.put(code, callback);
     }
 

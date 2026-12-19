@@ -42,7 +42,7 @@ public class CPU {
         }
 
         try {
-            registers.set(10, handler.call(this, args));
+            registers.set(10, handler.call(this.machine, args));
         } catch (Trap trap) {
             machine.halt(trap);
         }
