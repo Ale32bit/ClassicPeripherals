@@ -32,7 +32,7 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
     public static final int MAX_DATA_QUEUE_SIZE = 255;
     protected final static RandomSource random = RandomSource.create();
 
-    protected final Queue<String> dataQueue = new ArrayDeque<>(20);
+    protected final Queue<MessageData> dataQueue = new ArrayDeque<>(20);
     protected final SatelliteType<? extends Satellite> type;
     protected final UUID uuid;
     protected BlockPos position;
@@ -95,7 +95,7 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
     }
 
     @Override
-    public void onDataReceived(String data, SatelliteDevice source) {
+    public void onDataReceived(MessageData data) {
         if (destroyed || !running) {
             return;
         }
@@ -115,6 +115,11 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
     @Override
     public Vec3 getPosition() {
         return position.getCenter();
+    }
+
+    @Override
+    public boolean canCommunicateWith(SatelliteDevice device) {
+        return device.getDeviceType() == SatelliteDeviceType.DISH;
     }
 
     public BlockPos getBlockPos() {
@@ -197,7 +202,7 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
     }
 
     public void restart() {
-        
+
     }
 
     private static class ExplosionCalculator extends ExplosionDamageCalculator {

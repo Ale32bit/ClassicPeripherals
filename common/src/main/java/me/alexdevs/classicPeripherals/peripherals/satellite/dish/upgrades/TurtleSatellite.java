@@ -27,11 +27,6 @@ public class TurtleSatellite extends AbstractTurtleUpgrade {
         }
 
         @Override
-        public void onDataReceived(String data, SatelliteDevice source) {
-
-        }
-
-        @Override
         public boolean canTransreceive() {
             return turtle.getLevel().canSeeSky(turtle.getPosition());
         }

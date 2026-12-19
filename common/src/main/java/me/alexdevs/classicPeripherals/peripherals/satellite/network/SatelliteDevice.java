@@ -5,8 +5,15 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class SatelliteDevice {
     public enum SatelliteDeviceType {
-        SATELLITE,
-        DISH,
+        SATELLITE(0),
+        DISH(1),
+        ;
+
+        public final int id;
+
+        SatelliteDeviceType(int id) {
+            this.id = id;
+        }
     }
 
     protected final SatelliteNetwork network;
@@ -20,16 +27,18 @@ public abstract class SatelliteDevice {
     }
 
     public void broadcast(String data) {
-        network.broadcast(data, this);
+        network.broadcast(new MessageData(data, this));
     }
 
-    public abstract void onDataReceived(String data, SatelliteDevice source);
+    public abstract void onDataReceived(MessageData data);
 
     public abstract int getRange();
 
     public abstract Vec3 getPosition();
 
     public abstract ServerLevel getLevel();
+
+    public abstract boolean canCommunicateWith(SatelliteDevice device);
 
     public SatelliteNetwork getNetwork() {
         return network;
@@ -56,5 +65,9 @@ public abstract class SatelliteDevice {
     }
 
     public void tick(ServerLevel level) {
+    }
+
+    public record MessageData(String message, SatelliteDevice source) {
+
     }
 }

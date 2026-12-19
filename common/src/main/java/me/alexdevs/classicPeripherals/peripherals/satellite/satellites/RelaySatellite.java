@@ -17,7 +17,7 @@ public class RelaySatellite extends Satellite {
     public void tick(ServerLevel level) {
         while (!dataQueue.isEmpty()) {
             var data = dataQueue.poll();
-            broadcast(data);
+            broadcast(data.message());
         }
     }
 }

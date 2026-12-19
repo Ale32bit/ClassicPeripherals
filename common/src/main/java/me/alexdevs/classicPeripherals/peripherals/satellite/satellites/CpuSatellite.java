@@ -85,8 +85,8 @@ public class CpuSatellite extends Satellite {
     }
 
     @Override
-    public void onDataReceived(String data, SatelliteDevice source) {
-        super.onDataReceived(data, source);
+    public void onDataReceived(MessageData data) {
+        super.onDataReceived(data);
         machine.resume();
     }
 
@@ -129,6 +129,7 @@ public class CpuSatellite extends Satellite {
         machine.setCall(8, this::size); // size(): int
         machine.setCall(9, this::setChannel); // setChannel(channel)
         machine.setCall(10, this::getChannel); // getChannel(): int
+        machine.setCall(11, this::sourceType); // sourceType(): int
     }
 
     // Syscalls
@@ -154,7 +155,7 @@ public class CpuSatellite extends Satellite {
 
     // time(): int - Get the world time
     private int time(Machine machine, int[] args) {
-        return (int) getLevel().getGameTime();
+        return (int) getLevel().getDayTime();
     }
 
     // random(): int - Get a random positive int value
@@ -182,11 +183,12 @@ public class CpuSatellite extends Satellite {
         var bufferStart = args[0];
         var length = args[1];
 
-        var message = dataQueue.poll();
-        if (message == null) {
+        var data = dataQueue.poll();
+        if (data == null) {
             return 0;
         }
 
+        var message = data.message();
         var buffer = message.getBytes(StandardCharsets.ISO_8859_1);
         var bufferSize = Math.min(length, buffer.length);
         machine.memory().write(bufferStart, buffer, 0, bufferSize);
@@ -201,11 +203,22 @@ public class CpuSatellite extends Satellite {
 
     // size(): int - Get the size of the next incoming message
     private int size(Machine machine, int[] args) {
-        var message = dataQueue.peek();
-        if (message == null) {
+        var data = dataQueue.peek();
+        if (data == null) {
             return 0;
         }
-        return message.getBytes(StandardCharsets.ISO_8859_1).length;
+        return data.message().getBytes(StandardCharsets.ISO_8859_1).length;
+    }
+
+    // sourceType(): int - Get the source type of the next incoming message.
+    // 0 = sat; 1 = dish
+    private int sourceType(Machine machine, int[] args) {
+        var data = dataQueue.peek();
+        if (data == null) {
+            return 0;
+        }
+
+        return data.source().getDeviceType().id;
     }
 
     // setChannel(int channel): int - Set sat channel. from 0 to 65535

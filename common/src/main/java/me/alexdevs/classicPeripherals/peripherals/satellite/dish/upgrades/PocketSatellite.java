@@ -28,11 +28,6 @@ public class PocketSatellite extends AbstractPocketUpgrade {
         }
 
         @Override
-        public void onDataReceived(String data, SatelliteDevice source) {
-
-        }
-
-        @Override
         public boolean canTransreceive() {
             var position = pocket.getPosition();
             var blockPos = new BlockPos((int)position.x, (int)position.y, (int)position.z);

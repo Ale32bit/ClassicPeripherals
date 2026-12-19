@@ -40,9 +40,9 @@ public abstract class AbstractSatelliteDishPeripheral extends SatelliteDevice im
     }
 
     @Override
-    public void onDataReceived(String data, SatelliteDevice source) {
+    public void onDataReceived(MessageData data) {
         if (canTransreceive()) {
-            var distance = source.getPosition().distanceTo(getPosition());
+            var distance = data.source().getPosition().distanceTo(getPosition());
             computers.forEach(computer -> computer.queueEvent("satellite_message", computer.getAttachmentName(), data, distance));
         }
     }
@@ -56,6 +56,10 @@ public abstract class AbstractSatelliteDishPeripheral extends SatelliteDevice im
     }
 
     public abstract boolean canTransreceive();
+
+    public boolean canCommunicateWith(SatelliteDevice device) {
+        return device.getDeviceType() == SatelliteDeviceType.SATELLITE;
+    }
 
     @LuaFunction(value = "setChannel", mainThread = true)
     public final void luaSetChannel(int channel) throws LuaException {
