@@ -83,6 +83,10 @@ public class CpuSatellite extends Satellite {
         declareSystemCalls();
     }
 
+    public Machine getMachine() {
+        return machine;
+    }
+
     private Machine createMachine() {
         var firmware = getOrDefault(ModRegistry.DataComponents.FIRMWARE.get(), "");
         var machine = new Machine();
