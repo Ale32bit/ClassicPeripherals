@@ -46,6 +46,7 @@ public class ClassicPeripheralsNeoForge {
         modBus.addListener(this::registerUpgrades);
         modBus.addListener(this::onGatherData);
         modBus.addListener(this::registerPayload);
+        modBus.addListener(this::registerRegistries);
 
         NeoForge.EVENT_BUS.addListener(this::onServerStarting);
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);
@@ -53,7 +54,6 @@ public class ClassicPeripheralsNeoForge {
         NeoForge.EVENT_BUS.addListener(this::onServerTick);
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
         NeoForge.EVENT_BUS.addListener(this::onCommandRegistration);
-        NeoForge.EVENT_BUS.addListener(this::registerRegistries);
         NeoForge.EVENT_BUS.addListener(this::onServerSave);
 
         if (FMLEnvironment.dist.isClient()) {

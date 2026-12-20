@@ -22,7 +22,7 @@ public class CpuSatellite extends Satellite {
     private int restartTime = 0;
 
     public CpuSatellite(SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
-        super(ModRegistry.Satellites.CPU.get(), network, uuid, position, level);
+        super(ModRegistry.Satellites.CPU, network, uuid, position, level);
     }
 
     @Override

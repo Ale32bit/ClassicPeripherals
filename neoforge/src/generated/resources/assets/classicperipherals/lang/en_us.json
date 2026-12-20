@@ -11,6 +11,7 @@
   "block.classicperipherals.tower_base": "Radio Tower Controller",
   "block.classicperipherals.tower_head": "Radio Tower Antenna",
   "block.classicperipherals.tower_segment": "Radio Tower Pole",
+  "death.attack.satellite": "%1$s was struck by a satellite",
   "item.classicperipherals.copper_coil": "Copper Coil",
   "item.classicperipherals.dish": "Parabolic Dish",
   "item.classicperipherals.nfc_card": "NFC Card",

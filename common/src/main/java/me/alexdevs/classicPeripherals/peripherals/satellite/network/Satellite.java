@@ -4,6 +4,7 @@ import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.api.SatelliteType;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlockEntity;
+import me.alexdevs.classicPeripherals.platform.RegistrySupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponentMap;
@@ -27,13 +28,14 @@ import org.jspecify.annotations.NonNull;
 import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 public abstract class Satellite extends SatelliteDevice implements DataComponentHolder {
     public static final int MAX_DATA_QUEUE_SIZE = 255;
     protected final static RandomSource random = RandomSource.create();
 
     protected final Queue<MessageData> dataQueue = new ArrayDeque<>(20);
-    protected final SatelliteType<? extends Satellite> type;
+    protected final Supplier<? extends SatelliteType<? extends Satellite>> type;
     protected final UUID uuid;
     protected BlockPos position;
     protected final ServerLevel level;
@@ -44,7 +46,7 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
     protected boolean running = true;
     protected final PatchedDataComponentMap components;
 
-    public Satellite(SatelliteType<? extends Satellite> type, SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
+    public Satellite(Supplier<? extends SatelliteType<? extends Satellite>> type, SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
         super(network, SatelliteDeviceType.SATELLITE);
 
         this.type = type;
@@ -61,7 +63,7 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
     }
 
     public SatelliteType<? extends Satellite> getType() {
-        return type;
+        return type.get();
     }
 
     @Override
@@ -100,7 +102,7 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
             return;
         }
 
-        if (type.canReceive()) {
+        if (getType().canReceive()) {
             if (dataQueue.size() < MAX_DATA_QUEUE_SIZE) {
                 dataQueue.add(data);
             }

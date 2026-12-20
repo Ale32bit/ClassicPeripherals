@@ -284,17 +284,17 @@ public class ModRegistry {
                 .stacksTo(1)
         ));
 
-        public static final RegistrySupplier<SatelliteItem> RELAY_SATELLITE = register("satellite_relay", () -> new SatelliteItem(Satellites.RELAY.get(), new Item.Properties()
+        public static final RegistrySupplier<SatelliteItem> RELAY_SATELLITE = register("satellite_relay", () -> new SatelliteItem(Satellites.RELAY, new Item.Properties()
                 .stacksTo(1)
                 .rarity(Rarity.RARE)
         ));
 
-        public static final RegistrySupplier<SatelliteItem> GPS_SATELLITE = register("satellite_gps", () -> new SatelliteItem(Satellites.GPS.get(), new Item.Properties()
+        public static final RegistrySupplier<SatelliteItem> GPS_SATELLITE = register("satellite_gps", () -> new SatelliteItem(Satellites.GPS, new Item.Properties()
                 .stacksTo(1)
                 .rarity(Rarity.RARE)
         ));
 
-        public static final RegistrySupplier<SatelliteItem> CPU_SATELLITE = register("satellite_cpu", () -> new SatelliteItem(Satellites.CPU.get(), new Item.Properties()
+        public static final RegistrySupplier<SatelliteItem> CPU_SATELLITE = register("satellite_cpu", () -> new SatelliteItem(Satellites.CPU, new Item.Properties()
                 .stacksTo(1)
                 .rarity(Rarity.RARE)
         ));

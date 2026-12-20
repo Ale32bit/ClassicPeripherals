@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public class RelaySatellite extends Satellite {
     public RelaySatellite(SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
-        super(ModRegistry.Satellites.RELAY.get(), network, uuid, position, level);
+        super(ModRegistry.Satellites.RELAY, network, uuid, position, level);
     }
 
     @Override

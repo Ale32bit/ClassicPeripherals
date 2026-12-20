@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public class GpsSatellite extends Satellite {
     public GpsSatellite(SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
-        super(ModRegistry.Satellites.GPS.get(), network, uuid, position, level);
+        super(ModRegistry.Satellites.GPS, network, uuid, position, level);
     }
 
     @Override
