@@ -1,6 +1,15 @@
 package me.alexdevs.classicPeripherals.core.riscv;
 
 public class CPU {
+    public static final int A0 = 10;
+    public static final int A1 = 11;
+    public static final int A2 = 12;
+    public static final int A3 = 13;
+    public static final int A4 = 14;
+    public static final int A5 = 15;
+    public static final int A6 = 16;
+    public static final int A7 = 17;
+
     public final RegisterFile registers = new RegisterFile();
     protected int pc = 0;
     protected Machine machine;
@@ -14,6 +23,10 @@ public class CPU {
         this.pc = pc;
     }
 
+    public void setPc(int pc) {
+        this.pc = pc;
+    }
+
     public void step() throws Trap {
         if ((pc & 3) != 0) {
             throw new Trap(Trap.Cause.INSN_MISALIGNED, pc);
@@ -24,25 +37,25 @@ public class CPU {
     }
 
     protected void ecall() {
-        var call = registers.get(17);
+        var call = registers.get(A7);
         var args = new int[]{
-                registers.get(10),
-                registers.get(11),
-                registers.get(12),
-                registers.get(13),
-                registers.get(14),
-                registers.get(15),
+                registers.get(A0),
+                registers.get(A1),
+                registers.get(A2),
+                registers.get(A3),
+                registers.get(A4),
+                registers.get(A5),
         };
 
         var handler = machine.systemCalls.get(call);
 
         if (handler == null) {
-            registers.set(10, -38); // ENOSYS
+            registers.set(A0, -38); // ENOSYS
             return;
         }
 
         try {
-            registers.set(10, handler.call(this.machine, args));
+            registers.set(A0, handler.call(this.machine, args));
         } catch (Trap trap) {
             machine.halt(trap);
         }

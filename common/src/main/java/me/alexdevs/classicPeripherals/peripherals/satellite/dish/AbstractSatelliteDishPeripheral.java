@@ -43,7 +43,7 @@ public abstract class AbstractSatelliteDishPeripheral extends SatelliteDevice im
     public void onDataReceived(MessageData data) {
         if (canTransreceive()) {
             var distance = data.source().getPosition().distanceTo(getPosition());
-            computers.forEach(computer -> computer.queueEvent("satellite_message", computer.getAttachmentName(), data, distance));
+            computers.forEach(computer -> computer.queueEvent("satellite_message", computer.getAttachmentName(), data.message(), distance));
         }
     }
 
