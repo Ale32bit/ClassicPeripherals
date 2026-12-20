@@ -199,28 +199,44 @@ public class Instructions {
     public static int op(CPU cpu, Instruction inst, int nextPc, InstructionFormat format) throws Trap {
         var r1 = cpu.registers.get(inst.rs1);
         var r2 = cpu.registers.get(inst.rs2);
-        var shamt = r2 & 0b11111;
 
-        if (inst.funct7 != 0b0000000 && inst.funct7 != 0b0100000) {
-            throw new Trap(Trap.Cause.ILLEGAL_INSN, inst.raw);
+        int data;
+        if (inst.funct7 == 0b1) {
+            // Extension M - Integer multiplication and division
+            data = switch (inst.funct3) {
+                case 0b000 -> r1 * r2;
+                case 0b001 -> (int) ((long) r1 * (long) r2 >> 32);
+                case 0b010 -> (int) (((long) r1 * Integer.toUnsignedLong(r2)) >> 32);
+                case 0b011 -> (int) ((Integer.toUnsignedLong(r1) * Integer.toUnsignedLong(r2)) >>> 32);
+                case 0b100 -> r2 == 0 ? -1 : r1 / r2;
+                case 0b101 -> r2 == 0 ? -1 : Integer.divideUnsigned(r1, r2);
+                case 0b110 -> r2 == 0 ? r1 : r1 % r2;
+                case 0b111 -> r2 == 0 ? r1 : Integer.remainderUnsigned(r1, r2);
+                default -> throw new Trap(Trap.Cause.ILLEGAL_INSN, inst.raw);
+            };
+        } else {
+            if (inst.funct7 != 0b0000000 && inst.funct7 != 0b0100000) {
+                throw new Trap(Trap.Cause.ILLEGAL_INSN, inst.raw);
+            }
+
+            var shamt = r2 & 0b11111;
+            var alternate = inst.funct7 == 0b0100000;
+            if (alternate && inst.funct3 != 0b000 && inst.funct3 != 0b101) {
+                throw new Trap(Trap.Cause.ILLEGAL_INSN, inst.raw);
+            }
+
+            data = switch (inst.funct3) {
+                case 0b000 -> alternate ? r1 - r2 : r1 + r2;
+                case 0b001 -> r1 << shamt;
+                case 0b010 -> r1 < r2 ? 1 : 0;
+                case 0b011 -> Integer.compareUnsigned(r1, r2) < 0 ? 1 : 0;
+                case 0b100 -> r1 ^ r2;
+                case 0b101 -> alternate ? r1 >> shamt : r1 >>> shamt;
+                case 0b110 -> r1 | r2;
+                default -> r1 & r2;
+            };
+
         }
-
-        var alternate = inst.funct7 == 0b0100000;
-        if (alternate && inst.funct3 != 0b000 && inst.funct3 != 0b101) {
-            throw new Trap(Trap.Cause.ILLEGAL_INSN, inst.raw);
-        }
-
-        var data = switch (inst.funct3) {
-            case 0b000 -> alternate ? r1 - r2 : r1 + r2;
-            case 0b001 -> r1 << shamt;
-            case 0b010 -> r1 < r2 ? 1 : 0;
-            case 0b011 -> Integer.compareUnsigned(r1, r2) < 0 ? 1 : 0;
-            case 0b100 -> r1 ^ r2;
-            case 0b101 -> alternate ? r1 >> shamt : r1 >>> shamt;
-            case 0b110 -> r1 | r2;
-            default -> r1 & r2;
-        };
-
         cpu.registers.set(inst.rd, data);
         return nextPc;
     }
