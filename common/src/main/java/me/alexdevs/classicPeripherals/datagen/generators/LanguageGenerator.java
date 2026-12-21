@@ -57,6 +57,7 @@ public class LanguageGenerator implements DataProvider {
         add("upgrade.satellite.adjective", "Satellite");
 
         add("tooltip.classicperipherals.enderModemNerf", "Classic Peripherals limits the Ender Modem to %.2fx the range of a Wireless Modem.");
+        add("tooltip.classicperipherals.firmware", "Firmware installed!");
         add("sound.classicperipherals.satellite_destroy", "Satellite destruction");
         add("sound.classicperipherals.satellite_launch", "Satellite launch");
 

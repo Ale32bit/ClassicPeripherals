@@ -45,6 +45,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         CLIENT_SIDE("client_side"),
         LAUNCHING("launching"),
         EMPTY("empty"),
+        NO_FIRMWARE("no_firmware"),
         NO_FUEL("no_fuel"),
         OBSTRUCTED("obstructed"),
         OCCUPIED("occupied"),
@@ -83,7 +84,6 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
     public int launchTime = 0;
     public ResourceLocation satelliteType = null;
     private Satellite launchingSat = null;
-    private byte[] firmware = null;
 
     public SatelliteLauncherBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModRegistry.TileEntities.SATELLITE_LAUNCHER.get(), pos, blockState);
@@ -211,9 +211,13 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         satellite.setChannel(channel);
         satellite.setRunning(false);
 
-        if (satellite.getType().supportsFirmware() && firmware != null) {
-            satellite.set(ModRegistry.DataComponents.FIRMWARE.get(), Base64.encodeBase64String(firmware));
-            firmware = null;
+        if (satellite.getType().supportsFirmware()) {
+            if (satelliteStack.has(ModRegistry.DataComponents.FIRMWARE.get())) {
+                var firmware = satelliteStack.get(ModRegistry.DataComponents.FIRMWARE.get());
+                satellite.set(ModRegistry.DataComponents.FIRMWARE.get(), firmware);
+            } else {
+                return Optional.empty();
+            }
         }
 
         network.addSatellite(satellite);
@@ -237,8 +241,15 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
             return ReadyResult.LAUNCHING;
         }
 
-        if (satelliteStack.isEmpty()) {
+        var type = getSatelliteType();
+        if (type.isEmpty()) {
             return ReadyResult.EMPTY;
+        }
+
+        if (type.get().supportsFirmware()) {
+            if (!satelliteStack.has(ModRegistry.DataComponents.FIRMWARE.get())) {
+                return ReadyResult.NO_FIRMWARE;
+            }
         }
 
         if (getRocketPowerPercentage() == 0 || getFuelPercentage() == 0) {
@@ -284,16 +295,24 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         return channel;
     }
 
-    public void setFirmware(String firmware) {
-        this.firmware = firmware.getBytes(StandardCharsets.ISO_8859_1);
-    }
+    public void flashFirmware(String firmware, @Nullable String label) {
+        var type = getSatelliteType();
+        if (type.isEmpty()) {
+            return;
+        }
 
-    public void setFirmware(byte[] firmware) {
-        this.firmware = firmware;
+        if (type.get().supportsFirmware()) {
+            if (label != null) {
+                satelliteStack.set(DataComponents.CUSTOM_NAME, Component.literal(label));
+            }
+
+            var data = Base64.encodeBase64String(firmware.getBytes(StandardCharsets.ISO_8859_1));
+            satelliteStack.set(ModRegistry.DataComponents.FIRMWARE.get(), data);
+        }
     }
 
     // OTA firmware flashing
-    public boolean flashFirmware(UUID uuid, String firmware) {
+    public boolean updateFirmware(UUID uuid, String firmware) {
         var bin = firmware.getBytes(StandardCharsets.ISO_8859_1);
         var satellite = getSatellite(uuid);
         if (satellite.isEmpty()) {

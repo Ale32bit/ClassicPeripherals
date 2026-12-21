@@ -77,14 +77,8 @@ public class ClassicPeripherals {
     }
 
     public static void onTooltip(ItemStack stack, Item.TooltipContext context, TooltipFlag flag, List<Component> lines) {
-        if (stack.is(ModRegistry.Blocks.SATELLITE_DISH.get().asItem())
-                || stack.is(ModRegistry.Blocks.SATELLITE_LAUNCHER.get().asItem())) {
-            lines.add(Component.literal("This content is work in progress and is subject to change!")
-                    .withStyle(ChatFormatting.YELLOW));
-        }
-
-        if (stack.is(ModRegistry.Items.CPU_SATELLITE.get())) {
-            lines.add(Component.literal("WIP! Does not work!").withStyle(ChatFormatting.YELLOW));
+        if (stack.has(ModRegistry.DataComponents.FIRMWARE.get())) {
+            lines.add(Component.translatable("tooltip.classicperipherals.firmware").withStyle(ChatFormatting.GREEN));
         }
 
         if (stack.is(dan200.computercraft.shared.ModRegistry.Blocks.WIRELESS_MODEM_ADVANCED.get().asItem())) {

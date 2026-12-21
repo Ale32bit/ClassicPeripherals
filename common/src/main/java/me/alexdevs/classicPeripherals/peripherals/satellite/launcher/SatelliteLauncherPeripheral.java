@@ -10,6 +10,7 @@ import me.alexdevs.classicPeripherals.utils.LuaUtils;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public class SatelliteLauncherPeripheral implements IPeripheral {
@@ -69,7 +70,7 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
     }
 
     @LuaFunction
-    public final void setFirmware(String firmware) throws LuaException {
+    public final void flash(String firmware, Optional<String> label) throws LuaException {
         if (firmware.length() > Machine.MEMORY_SIZE) {
             throw new LuaException("Firmware size exceeded");
         }
@@ -82,7 +83,7 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
             throw new LuaException("Satellite does not accept firmware");
         }
 
-        launcher.setFirmware(firmware);
+        launcher.flashFirmware(firmware, label.orElse(null));
     }
 
     @LuaFunction(mainThread = true)
@@ -113,7 +114,7 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
 
         try {
             var id = UUID.fromString(uuid);
-            return launcher.flashFirmware(id, firmware);
+            return launcher.updateFirmware(id, firmware);
         } catch (IllegalArgumentException e) {
             throw new LuaException("Could not parse UUID");
         }

@@ -25,6 +25,7 @@
   "sound.classicperipherals.satellite_destroy": "Satellite destruction",
   "sound.classicperipherals.satellite_launch": "Satellite launch",
   "tooltip.classicperipherals.enderModemNerf": "Classic Peripherals limits the Ender Modem to %.2fx the range of a Wireless Modem.",
+  "tooltip.classicperipherals.firmware": "Firmware installed!",
   "upgrade.crypto.adjective": "Crypto",
   "upgrade.radio.adjective": "Radio",
   "upgrade.rfid.adjective": "RFID",

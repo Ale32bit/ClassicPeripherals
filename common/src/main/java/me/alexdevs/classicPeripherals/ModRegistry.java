@@ -100,7 +100,7 @@ public class ModRegistry {
     private static final Registrar<SoundEvent> SOUNDS = Services.REGISTRATION.create(Registries.SOUND_EVENT, ClassicPeripherals.MOD_ID);
     private static final Registrar<SatelliteType<? extends Satellite>> SATELLITES = Services.REGISTRATION.create(ModRegistries.SATELLITE_KEY, ClassicPeripherals.MOD_ID);
     public static final RegistrySupplier<CreativeModeTab> CREATIVE_TAB = Services.REGISTRATION.create(Registries.CREATIVE_MODE_TAB, ClassicPeripherals.MOD_ID)
-            .register("classicperipherals", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+            .register(ClassicPeripherals.MOD_ID, () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                     .title(Component.translatable("itemGroup.classicperipherals"))
                     .icon(() -> ModRegistry.Blocks.TOWER_HEAD.get().asItem().getDefaultInstance())
                     .displayItems((context, entries) -> {
@@ -108,26 +108,25 @@ public class ModRegistry {
                         entries.accept(Blocks.TOWER_SEGMENT.get());
                         entries.accept(Blocks.TOWER_HEAD.get());
                         entries.accept(Blocks.ANTENNA.get());
+
                         entries.accept(Items.COPPER_COIL.get());
                         entries.accept(Blocks.NFC_READER.get());
                         entries.accept(Blocks.RFID_SCANNER.get());
+
                         entries.accept(Blocks.CRYPTOGRAPHIC_ACCELERATOR.get());
                         entries.accept(Blocks.CRYPTOGRAPHIC_ACCELERATOR_SLIM.get());
+
                         entries.accept(Blocks.SCANNER.get());
                         entries.accept(Blocks.PRESENCE_SENSOR.get());
 
-                        if (Services.PLATFORM.isDevelopmentEnvironment()) {
-                            entries.accept(Blocks.SATELLITE_LAUNCHER.get());
-                            entries.accept(Blocks.SATELLITE_DISH.get());
-
-                            entries.accept(Items.RELAY_SATELLITE.get());
-                            entries.accept(Items.GPS_SATELLITE.get());
-                            entries.accept(Items.CPU_SATELLITE.get());
-
-                            entries.accept(Items.SATELLITE.get());
-                            entries.accept(Items.SATELLITE_SOLAR_PANEL.get());
-                            entries.accept(Items.DISH.get());
-                        }
+                        entries.accept(Blocks.SATELLITE_LAUNCHER.get());
+                        entries.accept(Blocks.SATELLITE_DISH.get());
+                        entries.accept(Items.RELAY_SATELLITE.get());
+                        entries.accept(Items.GPS_SATELLITE.get());
+                        entries.accept(Items.CPU_SATELLITE.get());
+                        entries.accept(Items.SATELLITE.get());
+                        entries.accept(Items.SATELLITE_SOLAR_PANEL.get());
+                        entries.accept(Items.DISH.get());
 
                         addTurtle(entries, dan200.computercraft.shared.ModRegistry.Items.TURTLE_NORMAL.get(), context.holders());
                         addTurtle(entries, dan200.computercraft.shared.ModRegistry.Items.TURTLE_ADVANCED.get(), context.holders());
