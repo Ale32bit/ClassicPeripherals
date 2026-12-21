@@ -3,8 +3,6 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.satellites;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.core.orbit.OrbitSystem;
-import me.alexdevs.classicPeripherals.core.riscv.Machine;
-import me.alexdevs.classicPeripherals.core.riscv.Serializer;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteNetwork;
 import me.alexdevs.classicPeripherals.peripherals.satellite.satellites.cpu.CpuSatelliteDevice;
@@ -52,7 +50,7 @@ public class CpuSatellite extends Satellite {
     @Override
     public void saveState() {
         if (machine != null) {
-            set(ModRegistry.DataComponents.CPU_STATE.get(), Serializer.serialize(machine));
+            set(ModRegistry.DataComponents.CPU_STATE.get(), machine.serialize());
         }
 
         super.saveState();
@@ -101,7 +99,8 @@ public class CpuSatellite extends Satellite {
         if (has(ModRegistry.DataComponents.CPU_STATE.get())) {
             var state = get(ModRegistry.DataComponents.CPU_STATE.get());
             if (state != null) {
-                machine = OrbitSystem.fromState(state);
+                machine = new OrbitSystem();
+                machine.apply(state);
                 addDevices();
             }
         }

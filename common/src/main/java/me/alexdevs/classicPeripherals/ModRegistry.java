@@ -16,7 +16,7 @@ import dan200.computercraft.shared.util.DataComponentUtil;
 import me.alexdevs.classicPeripherals.api.ModRegistries;
 import me.alexdevs.classicPeripherals.api.SatelliteType;
 import me.alexdevs.classicPeripherals.client.render.blockentity.SatelliteLauncherRenderer;
-import me.alexdevs.classicPeripherals.core.riscv.Serializer;
+import me.alexdevs.classicPeripherals.core.riscv.State;
 import me.alexdevs.classicPeripherals.peripherals.ban.BanModem;
 import me.alexdevs.classicPeripherals.peripherals.crypto.full.CryptographicAcceleratorBlock;
 import me.alexdevs.classicPeripherals.peripherals.crypto.full.CryptographicAcceleratorBlockEntity;
@@ -87,7 +87,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 
-import java.nio.ByteBuffer;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -435,19 +434,19 @@ public class ModRegistry {
         public static final RegistrySupplier<DataComponentType<String>> FIRMWARE = register("firmware",
                 DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
 
-        public static final Codec<Serializer.State> CPU_STATE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                        Codec.STRING.fieldOf("memory").forGetter(Serializer.State::memory),
-                        Codec.INT.listOf().fieldOf("registers").forGetter(Serializer.State::registers),
-                        Codec.INT.fieldOf("pc").forGetter(Serializer.State::pc),
-                        Codec.BOOL.fieldOf("paused").forGetter(Serializer.State::paused),
-                        Codec.BOOL.fieldOf("halted").forGetter(Serializer.State::halted),
-                        Codec.INT.fieldOf("trapCause").forGetter(Serializer.State::trapCause),
-                        Codec.INT.fieldOf("trapValue").forGetter(Serializer.State::trapValue)
+        public static final Codec<State> CPU_STATE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                        Codec.STRING.fieldOf("memory").forGetter(State::memory),
+                        Codec.INT.listOf().fieldOf("registers").forGetter(State::registers),
+                        Codec.INT.fieldOf("pc").forGetter(State::pc),
+                        Codec.BOOL.fieldOf("paused").forGetter(State::paused),
+                        Codec.BOOL.fieldOf("halted").forGetter(State::halted),
+                        Codec.INT.fieldOf("trapCause").forGetter(State::trapCause),
+                        Codec.INT.fieldOf("trapValue").forGetter(State::trapValue)
                 )
-                .apply(instance, Serializer.State::new));
+                .apply(instance, State::new));
 
-        public static final RegistrySupplier<DataComponentType<Serializer.State>> CPU_STATE = register("cpu_state",
-                DataComponentType.<Serializer.State>builder()
+        public static final RegistrySupplier<DataComponentType<State>> CPU_STATE = register("cpu_state",
+                DataComponentType.<State>builder()
                         .persistent(CPU_STATE_CODEC)
                         .build());
 

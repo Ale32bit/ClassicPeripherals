@@ -4,6 +4,7 @@ import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
 import dan200.computercraft.api.peripheral.IPeripheral;
+import me.alexdevs.classicPeripherals.core.riscv.Machine;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteNetwork;
 import me.alexdevs.classicPeripherals.utils.LuaUtils;
 import org.jspecify.annotations.NonNull;
@@ -69,8 +70,11 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
 
     @LuaFunction
     public final void setFirmware(String firmware) throws LuaException {
-        if(launcher.getSatelliteType().isEmpty())
-        {
+        if (firmware.length() > Machine.MEMORY_SIZE) {
+            throw new LuaException("Firmware size exceeded");
+        }
+
+        if (launcher.getSatelliteType().isEmpty()) {
             throw new LuaException("Satellite not found");
         }
 
@@ -103,6 +107,10 @@ public class SatelliteLauncherPeripheral implements IPeripheral {
 
     @LuaFunction
     public final boolean update(String uuid, String firmware) throws LuaException {
+        if (firmware.length() > Machine.MEMORY_SIZE) {
+            throw new LuaException("Firmware size exceeded");
+        }
+
         try {
             var id = UUID.fromString(uuid);
             return launcher.flashFirmware(id, firmware);

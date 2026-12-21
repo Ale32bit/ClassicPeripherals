@@ -1,15 +1,26 @@
 package me.alexdevs.classicPeripherals.core.riscv;
 
+import org.apache.commons.codec.binary.Base64;
+import org.bouncycastle.util.Arrays;
+
 import java.util.HashMap;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 public class Machine {
+    public static final int MEMORY_SIZE = 1024 * 64;
     private final CPU cpu = new CPU(this);
     protected final HashMap<Integer, SystemCall> systemCalls = new HashMap<>();
-    protected final Memory memory = new Memory(0, 1024 * 64);
+    protected final Memory memory = new Memory(0, MEMORY_SIZE);
     private boolean halted = false;
     private Trap trap = null;
     private boolean paused = false;
+
+    public static Machine deserialize(State state) {
+        var machine = new Machine();
+        machine.apply(state);
+        return machine;
+    }
 
     public boolean run(int ticks) {
         if (halted) {
@@ -30,6 +41,41 @@ public class Machine {
         }
 
         return !halted;
+    }
+
+    public State serialize() {
+        var memory = Arrays.clone(this.memory.backing());
+        var registers = IntStream.of(cpu.registers.raw()).boxed().toList();
+
+        var trapCause = 0;
+        var trapValue = 0;
+
+        if (trap != null) {
+            trapCause = trap.cause.code;
+            trapValue = trap.value;
+        }
+
+        return new State(
+                Base64.encodeBase64String(memory),
+                registers,
+                cpu.pc,
+                paused,
+                halted,
+                trapCause, trapValue);
+    }
+
+    public void apply(State state) {
+        memory.restore(Base64.decodeBase64(state.memory()));
+        cpu.pc = state.pc();
+        var registers = cpu.registers.raw();
+        for (var i = 0; i < state.registers().size(); i++) {
+            registers[i] = state.registers().get(i);
+        }
+        paused = state.paused();
+        halted = state.halted();
+        if (state.halted()) {
+            trap = new Trap(Trap.Cause.fromCode(state.trapCause()), state.trapValue());
+        }
     }
 
     public void setCall(int code, SystemCall callback) {
@@ -71,7 +117,7 @@ public class Machine {
 
     public void loadFirmware(byte[] firmware) {
         try {
-            memory.write(0, firmware, 0, firmware.length);
+            memory.write(0, firmware, 0, Math.min(firmware.length, MEMORY_SIZE));
         } catch (Trap trap) {
             halt(trap);
         }

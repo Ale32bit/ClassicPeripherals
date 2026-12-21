@@ -3,34 +3,14 @@ package me.alexdevs.classicPeripherals.core.orbit;
 import me.alexdevs.classicPeripherals.core.orbit.devices.SystemDevice;
 import me.alexdevs.classicPeripherals.core.riscv.CPU;
 import me.alexdevs.classicPeripherals.core.riscv.Machine;
-import me.alexdevs.classicPeripherals.core.riscv.Serializer;
+import me.alexdevs.classicPeripherals.core.riscv.State;
 import me.alexdevs.classicPeripherals.core.riscv.Trap;
-import org.apache.commons.codec.binary.Base64;
 
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Queue;
 
 public class OrbitSystem extends Machine {
-    public static OrbitSystem fromState(Serializer.State state) {
-        var orbit = new OrbitSystem();
-
-        orbit.memory().restore(Base64.decodeBase64(state.memory()));
-        orbit.cpu().setPc(state.pc());
-        var registers = orbit.cpu().registers.raw();
-        for (var i = 0; i < state.registers().size(); i++) {
-            registers[i] = state.registers().get(i);
-        }
-        if (state.paused()) {
-            orbit.pause();
-        }
-        if (state.halted()) {
-            var trap = new Trap(Trap.Cause.fromCode(state.trapCause()), state.trapValue());
-            orbit.halt(trap);
-        }
-
-        return orbit;
-    }
 
     private final HashMap<Integer, OrbitDevice> devices = new HashMap<>();
     private final Queue<Integer> pendingWakeupId = new LinkedList<>();
