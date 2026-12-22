@@ -11,6 +11,9 @@ public class CPU {
     public static final int A7 = 17;
 
     public final RegisterFile registers = new RegisterFile();
+    public final FloatRegister floatRegisters = new FloatRegister();
+    public final CSRFile csr = new CSRFile();
+
     protected int pc = 0;
     protected Machine machine;
 
@@ -38,7 +41,7 @@ public class CPU {
 
     protected void ecall() {
         var call = registers.get(A7);
-        var args = new int[]{
+        var args = new int[] {
                 registers.get(A0),
                 registers.get(A1),
                 registers.get(A2),

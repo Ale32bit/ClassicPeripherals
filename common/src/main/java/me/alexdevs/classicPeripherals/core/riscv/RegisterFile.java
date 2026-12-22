@@ -1,7 +1,9 @@
 package me.alexdevs.classicPeripherals.core.riscv;
 
+import java.util.Arrays;
+
 public class RegisterFile {
-    private int[] registers = new int[32];
+    private final int[] registers = new int[32];
 
     public int get(int index) {
         return registers[index];
@@ -18,7 +20,7 @@ public class RegisterFile {
     }
 
     public void clear() {
-        registers = new int[32];
+        Arrays.fill(registers, 0);
     }
 
     public int[] raw() {
