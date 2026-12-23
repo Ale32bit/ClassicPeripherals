@@ -6,12 +6,13 @@ package me.alexdevs.classicPeripherals.core.riscv;
  */
 public class Instructions {
     public enum InstructionFormat {
-        R, // reg-reg arithm
-        I, // imm arithm, loads and jumps
-        S, // stores
-        B, // branches
-        U, // large imm
-        J, // jumps
+        R, // register-register
+        I, // immediate
+        S, // store
+        B, // branch
+        U, // upper immediate
+        J, // unconditional jump
+        R4, // fused multiply-add
     }
 
     private static int getImmediate(InstructionFormat format, int inst) {
@@ -27,7 +28,7 @@ public class Instructions {
                     | (inst & 0xFF000)
                     | (((inst >>> 20) & 0x1) << 11)
                     | (((inst >>> 21) & 0x3FF) << 1);
-            case R -> 0;
+            case R, R4 -> 0;
         };
     }
 
@@ -45,10 +46,18 @@ public class Instructions {
             case 0b011_0011 -> op(cpu, inst, nextPc, InstructionFormat.R);
             // immediate arithmetic operations
             case 0b001_0011 -> opimm(cpu, inst, nextPc, InstructionFormat.I);
+            // float arithmetic operations, sign injection, conversions, comparisons, classification, bit moves
+            case 0b101_0011 -> opfloat(cpu, inst, nextPc, InstructionFormat.R);
             // memory load
             case 0b000_0011 -> load(cpu, inst, nextPc, InstructionFormat.I);
             // memory store
             case 0b010_0011 -> store(cpu, inst, nextPc, InstructionFormat.S);
+            // float load
+            case 0b000_0111 -> loadFloat(cpu, inst, nextPc, InstructionFormat.I);
+            // store float
+            case 0b010_0111 -> storeFloat(cpu, inst, nextPc, InstructionFormat.S);
+            // float fused multiply-add
+            case 0b100_0011, 0b100_0111, 0b100_1011, 0b100_1111 -> floatFma(cpu, inst, nextPc, InstructionFormat.R4);
             // flow control branching
             case 0b110_0011 -> branch(cpu, inst, nextPc, InstructionFormat.B);
             // flow control jump
@@ -149,6 +158,84 @@ public class Instructions {
         return nextPc;
     }
 
+    // float arithmetic operations, sign injection, conversions, comparisons, classification, bit moves
+    public static int opfloat(CPU cpu, Instruction inst, int nextPc, InstructionFormat format) throws Trap {
+        if (inst.fmt != 0) {
+            throw illegal(inst.raw);
+        }
+
+        if (inst.funct5 == 0b11000) { // fcvt.w - float to word
+            var r1 = cpu.floatRegisters.get(inst.rs1);
+            var result = switch (inst.rs2) {
+                case 0 -> { // fcvt.w.s
+                    if (Float.isNaN(r1) || r1 >= 2147483648.0) {
+                        yield Integer.MAX_VALUE;
+                    }
+                    if (r1 <= -2147483648.0) {
+                        yield Integer.MIN_VALUE;
+                    }
+                    yield (int) r1; // todo: implement RM
+                }
+                case 1 -> { // fcvt.wu.s
+                    if (Float.isNaN(r1) || r1 >= 4294967296.0f) {
+                        yield 0xFFFFFFFF;
+                    }
+                    if (r1 <= -1.0f) { // value in (-1.0, 0.0) => 0 when RTZ/RNE
+                        yield 0;
+                    }
+                    yield (int) (long) r1; // todo: implement RM
+                }
+                default -> throw illegal(inst.raw);
+            };
+
+            cpu.registers.set(inst.rd, result);
+
+        } else {
+            var r1 = cpu.floatRegisters.get(inst.rs1);
+            var r2 = cpu.floatRegisters.get(inst.rs2);
+
+            float value = switch (inst.funct5) {
+                case 0b00000 -> r1 + r2; // fadd.s
+                case 0b00001 -> r1 - r2; // fsub.s
+                case 0b00010 -> r1 * r2; // fmul.s
+                case 0b00011 -> r1 / r2; // fdiv.s
+                case 0b01011 -> { // fsqrt.s
+                    if (inst.rs2 == 0) yield (float) Math.sqrt(r1);
+                    else throw illegal(inst.raw);
+                }
+                case 0b00100 -> switch (inst.funct3) {
+                    case 0b000 -> Math.copySign(r1, r2); // fsgnj.s
+                    case 0b001 -> -Math.copySign(r1, r2); // fsgnjn.s
+                    case 0b010 ->
+                            Float.intBitsToFloat(Float.floatToRawIntBits(r1) ^ (Float.floatToRawIntBits(r2) & 0x80000000)); // fsgnjx.s
+                    default -> throw illegal(inst.raw);
+                };
+                case 0b11010 -> switch (inst.rs2) { // fcvt.s - word to float
+                    case 0 -> cpu.registers.get(inst.rs1); // fcvt.s.w
+                    case 1 -> (float) Integer.toUnsignedLong(cpu.registers.get(inst.rs1)); // fcvt.s.wu
+                    default -> throw illegal(inst.raw);
+                };
+                case 0b00101 -> switch (inst.funct3) {
+                    case 0 -> Math.min(r1, r2); // fmin.s
+                    case 1 -> Math.max(r1, r2); // fmax.s
+                    default -> throw illegal(inst.raw);
+                };
+                case 0b10100 -> switch (inst.funct3) {
+                    case 0b010 -> r1 == r2 ? 1 : 0;// feq.s
+                    case 0b001 -> r1 < r2 ? 1 : 0; // flt.s
+                    case 0b000 -> r1 <= r2 ? 1 : 0; // fle.s
+                    default -> throw illegal(inst.raw);
+                };
+                case 0b11100 -> ;// fclass.s
+                default -> throw illegal(inst.raw);
+            };
+
+            cpu.floatRegisters.set(inst.rd, value);
+        }
+
+        return nextPc;
+    }
+
     // memory load
     public static int load(CPU cpu, Instruction inst, int nextPc, InstructionFormat format) throws Trap {
         var immediate = getImmediate(format, inst.raw);
@@ -195,6 +282,65 @@ public class Instructions {
             }
             default -> throw illegal(inst.raw);
         }
+
+        return nextPc;
+    }
+
+    // flw load float into float register
+    public static int loadFloat(CPU cpu, Instruction inst, int nextPc, InstructionFormat format) throws Trap {
+        if (inst.funct3 != 0b010) {
+            throw illegal(inst.raw);
+        }
+
+        var immediate = getImmediate(format, inst.raw);
+        var r1 = cpu.registers.get(inst.rs1);
+        var address = r1 + immediate;
+        assertAlign(address, 3, Trap.Cause.LOAD_MISALIGNED);
+        var value = cpu.machine.memory.load32(address);
+        cpu.floatRegisters.setRaw(inst.rd, value);
+
+        return nextPc;
+    }
+
+    // fsw store float register
+    public static int storeFloat(CPU cpu, Instruction inst, int nextPc, InstructionFormat format) throws Trap {
+        if (inst.funct3 != 0b010) {
+            throw illegal(inst.raw);
+        }
+
+        var immediate = getImmediate(format, inst.raw);
+        var r1 = cpu.registers.get(inst.rs1);
+        var address = r1 + immediate;
+        assertAlign(address, 3, Trap.Cause.STORE_MISALIGNED);
+        var r2 = cpu.floatRegisters.getRaw(inst.rs2);
+        cpu.machine.memory.store32(address, r2);
+
+        return nextPc;
+    }
+
+    // float fused multiply-add
+    public static int floatFma(CPU cpu, Instruction inst, int nextPc, InstructionFormat format) throws Trap {
+        if (inst.fmt != 0) {
+            throw illegal(inst.raw);
+        }
+
+        var r1 = cpu.floatRegisters.get(inst.rs1);
+        var r2 = cpu.floatRegisters.get(inst.rs2);
+        var r3 = cpu.floatRegisters.get(inst.rs3);
+
+        var op = inst.opcode & 0b1111;
+
+        var result = switch (op) {
+            case 0b0011 -> Math.fma(r1, r2, r3); // fmadd.s
+            case 0b0111 -> Math.fma(r1, r2, -r3); // fmsub.s
+            case 0b1011 -> Math.fma(-r1, r2, r3); // fnmsub.s
+            case 0b1111 -> Math.fma(-r1, r2, -r3); // fnmadd.s
+            default -> throw illegal(inst.raw);
+        };
+
+        // todo: handle rounding mode (FRM)
+
+        cpu.floatRegisters.set(inst.rd, result);
 
         return nextPc;
     }
@@ -268,12 +414,12 @@ public class Instructions {
 
     // system env call and env break (debugger) and zicsr
     public static int system(CPU cpu, Instruction inst, int nextPc, InstructionFormat format) throws Trap {
-        if (inst.rd != 0 || inst.rs1 != 0) {
-            throw illegal(inst.raw);
-        }
-
         var immediate = getImmediate(format, inst.raw);
         if (inst.funct3 == 0) {
+            if (inst.rd != 0 || inst.rs1 != 0) {
+                throw illegal(inst.raw);
+            }
+
             return switch (immediate) {
                 case 0 -> { // ecall
                     cpu.pc = nextPc;
@@ -301,7 +447,7 @@ public class Instructions {
                     }
                     cpu.registers.set(inst.rd, oldValue);
                 }
-                case 0b11 -> {
+                case 0b11 -> { // csrrc / csrrci
                     var oldValue = cpu.csr.get(immediate);
                     if (inst.rs1 != 0) {
                         cpu.csr.set(immediate, oldValue & ~operand);
@@ -338,7 +484,8 @@ public class Instructions {
         return new Trap(Trap.Cause.ILLEGAL_INSN, address);
     }
 
-    public record Instruction(int opcode, int rd, int funct3, int rs1, int rs2, int funct7, int raw) {
+    public record Instruction(int opcode, int rd, int funct3, int rs1, int rs2, int funct7, int raw, int fmt, int rs3,
+                              int funct5) {
         public static Instruction of(int inst) {
             var opcode = inst & 0x7F;
             var rd = (inst >>> 7) & 0x1F;
@@ -346,8 +493,11 @@ public class Instructions {
             var rs1 = (inst >>> 15) & 0x1F;
             var rs2 = (inst >>> 20) & 0x1F;
             var funct7 = (inst >>> 25);
+            var fmt = (inst >>> 25) & 0x3; // R type
+            var rs3 = (inst >>> 27) & 0x1F; // R4 type
+            var funct5 = (inst >>> 27) & 0x1F; // R type for floats, this is from funct7, but without fmt
 
-            return new Instruction(opcode, rd, funct3, rs1, rs2, funct7, inst);
+            return new Instruction(opcode, rd, funct3, rs1, rs2, funct7, inst, fmt, rs3, funct5);
         }
     }
 }
