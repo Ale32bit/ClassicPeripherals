@@ -436,6 +436,8 @@ public class ModRegistry {
         public static final Codec<State> CPU_STATE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
                         Codec.STRING.fieldOf("memory").forGetter(State::memory),
                         Codec.INT.listOf().fieldOf("registers").forGetter(State::registers),
+                        Codec.INT.listOf().fieldOf("floatRegisters").forGetter(State::floatRegisters),
+                        Codec.INT.fieldOf("fcsr").forGetter(State::fcsr),
                         Codec.INT.fieldOf("pc").forGetter(State::pc),
                         Codec.BOOL.fieldOf("paused").forGetter(State::paused),
                         Codec.BOOL.fieldOf("halted").forGetter(State::halted),

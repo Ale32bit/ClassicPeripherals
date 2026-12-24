@@ -46,6 +46,7 @@ public class Machine {
     public State serialize() {
         var memory = Arrays.clone(this.memory.backing());
         var registers = IntStream.of(cpu.registers.raw()).boxed().toList();
+        var floatRegisters = IntStream.of(cpu.floatRegisters.raw()).boxed().toList();
 
         var trapCause = 0;
         var trapValue = 0;
@@ -58,7 +59,9 @@ public class Machine {
         return new State(
                 Base64.encodeBase64String(memory),
                 registers,
+                floatRegisters,
                 cpu.pc,
+                cpu.csr.raw(),
                 paused,
                 halted,
                 trapCause, trapValue);
@@ -71,6 +74,11 @@ public class Machine {
         for (var i = 0; i < state.registers().size(); i++) {
             registers[i] = state.registers().get(i);
         }
+        var floatRegisters = cpu.floatRegisters.raw();
+        for (var i = 0; i < state.floatRegisters().size(); i++) {
+            floatRegisters[i] = state.floatRegisters().get(i);
+        }
+        cpu.csr.raw(state.fcsr());
         paused = state.paused();
         halted = state.halted();
         if (state.halted()) {

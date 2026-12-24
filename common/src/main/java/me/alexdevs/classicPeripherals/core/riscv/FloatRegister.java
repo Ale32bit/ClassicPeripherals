@@ -6,7 +6,7 @@ public class FloatRegister {
     private final int[] registers = new int[32];
 
     public float get(int index) {
-        return Float.intBitsToFloat(index);
+        return Float.intBitsToFloat(registers[index]);
     }
 
     public void set(int index, float value) {
@@ -22,7 +22,7 @@ public class FloatRegister {
     }
 
     public void set(int index, boolean value) {
-        set(index, value ? 1 : 0);
+        set(index, value ? 1f : 0f);
     }
 
     public void clear() {
