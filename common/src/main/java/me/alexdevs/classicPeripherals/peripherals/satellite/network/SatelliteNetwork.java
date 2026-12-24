@@ -50,7 +50,7 @@ public class SatelliteNetwork {
             var satelliteState = toSatelliteState(sat);
             getMap(device.getLevel()).put(Point2i.of(satelliteState.pos()), sat);
             var stateManager = getStateManager(device.getLevel());
-            stateManager.getData().put(satelliteState.pos(), satelliteState);
+            stateManager.getData().put(satelliteState.pos().atY(0), satelliteState);
             stateManager.setDirty();
         }
     }
@@ -64,7 +64,7 @@ public class SatelliteNetwork {
             var map = getMap(device.getLevel());
             map.remove(Point2i.of(satelliteState.pos()));
             var stateManager = getStateManager(device.getLevel());
-            stateManager.getData().remove(satelliteState.pos());
+            stateManager.getData().remove(satelliteState.pos().atY(0));
             stateManager.setDirty();
         }
     }

@@ -18,6 +18,13 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SatelliteNetworkStateManager extends SavedData {
     private static final String STATE_NAME = ClassicPeripherals.MOD_ID + "_satellite_network";
 
+    private static final String UUID = "uuid";
+    private static final String TYPE = "type";
+    private static final String CHANNEL = "channel";
+    private static final String X = "x";
+    private static final String Y = "y";
+    private static final String Z = "z";
+
     private static final Factory<SatelliteNetworkStateManager> type = new Factory<>(
             SatelliteNetworkStateManager::createNew,
             SatelliteNetworkStateManager::loadData,
@@ -43,17 +50,17 @@ public class SatelliteNetworkStateManager extends SavedData {
             var posKey = unpackPos(entry);
             var satelliteTag = satelliteMap.getCompound(entry);
 
-            var uuid = satelliteTag.getUUID("uuid");
+            var uuid = satelliteTag.getUUID(UUID);
 
-            var x = satelliteTag.getInt("x");
-            var y = satelliteTag.getInt("y");
-            var z = satelliteTag.getInt("z");
+            var x = satelliteTag.getInt(X);
+            var y = satelliteTag.getInt(Y);
+            var z = satelliteTag.getInt(Z);
 
             var pos = new BlockPos(x, y, z);
-            var channel = satelliteTag.getInt("channel");
+            var channel = satelliteTag.getInt(CHANNEL);
 
 
-            var typeId = satelliteTag.getString("type");
+            var typeId = satelliteTag.getString(TYPE);
             var type = ModRegistries.SATELLITES.get(ResourceLocation.tryParse(typeId));
 
             if (type == null) {
@@ -93,14 +100,14 @@ public class SatelliteNetworkStateManager extends SavedData {
             var pos = satelliteState.pos;
             var posKey = packPos(pos);
 
-            satelliteTag.putUUID("uuid", satelliteState.uuid);
+            satelliteTag.putUUID(UUID, satelliteState.uuid);
 
-            satelliteTag.putInt("x", pos.getX());
-            satelliteTag.putInt("y", pos.getY());
-            satelliteTag.putInt("z", pos.getZ());
+            satelliteTag.putInt(X, pos.getX());
+            satelliteTag.putInt(Y, pos.getY());
+            satelliteTag.putInt(Z, pos.getZ());
 
-            satelliteTag.putString("type", satelliteState.type.getId().toString());
-            satelliteTag.putInt("channel", satelliteState.channel);
+            satelliteTag.putString(TYPE, satelliteState.type.getId().toString());
+            satelliteTag.putInt(CHANNEL, satelliteState.channel);
 
             satelliteMap.put(posKey, satelliteTag);
         }

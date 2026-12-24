@@ -201,10 +201,6 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
             return Optional.empty();
         }
 
-        fuelStack.setCount(0);
-        rocketStack.shrink(1);
-        satelliteStack.shrink(1);
-
         var network = ClassicPeripherals.getSatelliteNetwork();
         var uuid = UUID.randomUUID();
         var satellite = satItem.getType().build(network, uuid, new BlockPos(x, y, z), (ServerLevel) this.getLevel());
@@ -219,6 +215,10 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
                 return Optional.empty();
             }
         }
+
+        fuelStack.setCount(0);
+        rocketStack.shrink(1);
+        satelliteStack.shrink(1);
 
         network.addSatellite(satellite);
         launchingSat = satellite;

@@ -16,6 +16,10 @@ end
 local firmwareName = shell.resolve(args[1])
 local label = args[2]
 
-launcher.flash(firmwareName, label)
+local f = fs.open(firmwareName, "rb")
+local firmware = f.readAll()
+f.close()
+
+launcher.flash(firmware, label)
 
 print("Firmware flashed to device.")
