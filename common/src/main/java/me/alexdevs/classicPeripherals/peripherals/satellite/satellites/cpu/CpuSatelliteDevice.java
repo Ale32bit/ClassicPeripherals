@@ -103,11 +103,11 @@ public class CpuSatelliteDevice extends OrbitDevice {
     private int getDistance(Machine machine, int[] args) {
         var data = satellite.getDataQueue().peek();
         if (data == null) {
-            return 0;
+            return Float.floatToRawIntBits(0);
         }
 
         var dist = data.source().getPosition().distanceTo(satellite.getPosition());
 
-        return Float.floatToRawIntBits((float)dist);
+        return Float.floatToRawIntBits((float) dist);
     }
 }

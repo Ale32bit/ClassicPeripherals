@@ -53,8 +53,10 @@ public class SatelliteStateLoader {
 
         try (var reader = new BufferedReader(new FileReader(file))) {
             var json = JsonParser.parseReader(reader);
-            var patch = DataComponentPatch.CODEC.decode(JsonOps.INSTANCE, json).getOrThrow();
-            satellite.components.applyPatch(patch.getFirst());
+            var data = DataComponentPatch.CODEC.decode(JsonOps.INSTANCE, json);
+            if (data.result().isPresent()) {
+                satellite.components.applyPatch(data.result().get().getFirst());
+            }
         } catch (IOException | JsonParseException e) {
             LOGGER.error("Could not load satellite state for {}", satellite.uuid, e);
         }
