@@ -110,4 +110,11 @@ public class CpuSatelliteDevice extends OrbitDevice {
 
         return Float.floatToRawIntBits((float) dist);
     }
+
+    @OrbitFunction(9)
+    private int destroy(Machine machine, int[] args) {
+        satellite.destroy(this.satellite, false);
+        machine.halt(new Trap(Trap.Cause.ECALL_M, 0));
+        return 0;
+    }
 }

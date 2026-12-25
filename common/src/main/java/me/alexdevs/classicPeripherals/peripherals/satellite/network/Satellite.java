@@ -22,6 +22,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 
@@ -171,13 +172,20 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
                 0.5F + random.nextFloat() * 0.2F);
 
         if (destructionSource instanceof SatelliteLauncherBlockEntity be) {
-            var chance = Math.random() <= ClassicPeripherals.CONFIG.satelliteCalamityChance;
-            if (chance) {
-                var pos = be.getBlockPos();
-                Player player = level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 128, false);
-                if (player != null && level.canSeeSky(pos.above())) {
-                    explode(player.getX(), player.getEyeY() + 0.1, player.getZ());
-                }
+            tryStrike(be.getBlockPos());
+        } else if (destructionSource == this) {
+            var pos = getBlockPos();
+            var top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
+            tryStrike(top);
+        }
+    }
+
+    private void tryStrike(BlockPos pos) {
+        var chance = Math.random() <= ClassicPeripherals.CONFIG.satelliteCalamityChance;
+        if (chance) {
+            Player player = level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 128, false);
+            if (player != null && level.canSeeSky(pos.above())) {
+                explode(player.getX(), player.getEyeY() + 0.1, player.getZ());
             }
         }
     }
