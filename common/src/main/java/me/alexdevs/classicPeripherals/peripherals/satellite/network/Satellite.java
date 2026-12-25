@@ -172,17 +172,17 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
                 0.5F + random.nextFloat() * 0.2F);
 
         if (destructionSource instanceof SatelliteLauncherBlockEntity be) {
-            tryStrike(be.getBlockPos());
+            tryStrike(be.getBlockPos(), false);
         } else if (destructionSource == this) {
             var pos = getBlockPos();
             var top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos);
-            tryStrike(top);
+            tryStrike(top, true); // complaints speedrun any%
         }
     }
 
-    private void tryStrike(BlockPos pos) {
+    private void tryStrike(BlockPos pos, boolean doAnyway) {
         var chance = Math.random() <= ClassicPeripherals.CONFIG.satelliteCalamityChance;
-        if (chance) {
+        if (chance || doAnyway) {
             Player player = level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 128, false);
             if (player != null && level.canSeeSky(pos.above())) {
                 explode(player.getX(), player.getEyeY() + 0.1, player.getZ());

@@ -66,6 +66,22 @@ local function launch()
     settings.save()
 end
 
+local function channel(par)
+    if not par or #par == 0 then
+        print("Configured channel:", launcher.getChannel())
+        return
+    end
+
+    local ch = tonumber(par)
+    if not ch or ch < 0 or ch > 0xFFFF then
+        printError("Channel must be a number between 0 and 65535")
+        return
+    end
+
+    launcher.setChannel(ch)
+    print("Launcher configured to channel", ch)
+end
+
 local function satellite(uuid, verb, par)
     if not uuid:find("-") then
         par = verb
@@ -127,6 +143,8 @@ end
 
 if args[1] == "launch" then
     launch()
+elseif args[1] == "channel" then
+    channel(args[2])
 else
     satellite(args[1], args[2], args[3])
 end
