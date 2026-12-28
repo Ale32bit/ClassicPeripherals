@@ -40,6 +40,9 @@ public class ClassicPeripheralsClientFabric implements ClientModInitializer {
 
         FabricComputerCraftAPIClient.registerTurtleUpgradeModeller(ModRegistry.Upgrades.TURTLE_RFID, new TurtleRfidModeller());
 
+        FabricComputerCraftAPIClient.registerTurtleUpgradeModeller(ModRegistry.Upgrades.TURTLE_SATELLITE,
+                TurtleUpgradeModeller.sided(model("turtle_satellite_left"), model("turtle_satellite_right")));
+
         ColorProviderRegistry.ITEM.register((stack, tintIndex) -> {
             if (tintIndex == 0) return DataHolderHandler.getColor(stack);
             return 0xFF_FFFFFF;

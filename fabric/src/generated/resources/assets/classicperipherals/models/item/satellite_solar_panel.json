@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "classicperipherals:item/satellite_cpu"
+    "layer0": "classicperipherals:item/satellite_solar_panel"
   }
 }

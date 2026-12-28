@@ -11,9 +11,8 @@ public class ItemModelProvider {
     public static void addItemModels(ItemModelGenerators generators) {
         generators.generateFlatItem(ModRegistry.Items.COPPER_COIL.get(), ModelTemplates.FLAT_ITEM);
         generators.generateFlatItem(ModRegistry.Items.NFC_CARD.get(), ModelTemplates.FLAT_ITEM);
-        generators.generateFlatItem(ModRegistry.Items.RELAY_SATELLITE.get(), ModelTemplates.FLAT_ITEM);
-        generators.generateFlatItem(ModRegistry.Items.GPS_SATELLITE.get(), ModelTemplates.FLAT_ITEM);
-        generators.generateFlatItem(ModRegistry.Items.CPU_SATELLITE.get(), ModelTemplates.FLAT_ITEM);
+        generators.generateFlatItem(ModRegistry.Items.DISH.get(), ModelTemplates.FLAT_ITEM);
+        generators.generateFlatItem(ModRegistry.Items.SATELLITE_SOLAR_PANEL.get(), ModelTemplates.FLAT_ITEM);
 
         // Two-layered item: base texture + color overlay
         ModelTemplates.TWO_LAYERED_ITEM.create(

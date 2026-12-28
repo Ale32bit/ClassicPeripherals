@@ -55,6 +55,9 @@ public class ClassicPeripheralsClientNeoForge {
                 TurtleUpgradeModeller.sided(model("turtle_crypto_left"), model("turtle_crypto_right")));
 
         event.register(ModRegistry.Upgrades.TURTLE_RFID, new TurtleRfidModeller());
+
+        event.register(ModRegistry.Upgrades.TURTLE_SATELLITE,
+                TurtleUpgradeModeller.sided(model("turtle_satellite_left"), model("turtle_satellite_right")));
     }
 
     private void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
