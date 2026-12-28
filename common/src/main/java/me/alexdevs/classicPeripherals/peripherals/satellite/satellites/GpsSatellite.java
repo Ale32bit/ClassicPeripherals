@@ -26,4 +26,9 @@ public class GpsSatellite extends Satellite {
     private String serializeBlockPos() {
         return String.format("%d;%d;%d", position.getX(), position.getY(), position.getZ());
     }
+
+    @Override
+    public double getTickTime() {
+        return 0d;
+    }
 }

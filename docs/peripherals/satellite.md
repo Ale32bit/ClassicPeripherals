@@ -63,7 +63,7 @@ like `peripheral.wrap` or `peripheral.find`.
   `"classicperipherals:gps"` or `"classicperipherals:cpu"`. Returns `nil` if no satellite is loaded.
 * `setChannel(channel: number): void` Set the channel of the launched satellite. It can be **any integer between 0
   and 65535 (inclusive)**.
-* `getChannel(): number` Get the channel of the launched satellite.
+* `getChannel(): number` Get the configured channel of the satellite yet to launch.
 * `flash(firmware: string, label: string|nil): void` Flash firmware onto the loaded satellite. Only CPU satellites
   accept firmware. The firmware can be up to **64 KiB**.
 * `destroy(uuid: string): boolean` Destroy an orbiting satellite by its UUID. Only works for satellites orbiting

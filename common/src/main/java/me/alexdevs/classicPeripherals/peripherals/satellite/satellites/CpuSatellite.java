@@ -12,13 +12,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import org.bouncycastle.util.encoders.Base64;
 
+import java.util.LinkedList;
 import java.util.Queue;
 import java.util.UUID;
 
 public class CpuSatellite extends Satellite {
     protected OrbitSystem machine;
-    protected long timeTaken;
     private int restartTime = 0;
+    private final LinkedList<Long> tickTimes = new LinkedList<>();
 
     public CpuSatellite(SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
         super(ModRegistry.Satellites.CPU, network, uuid, position, level);
@@ -26,6 +27,15 @@ public class CpuSatellite extends Satellite {
 
     @Override
     public void tick(ServerLevel level) {
+        var startTime = System.nanoTime();
+        run(level);
+        tickTimes.add(System.nanoTime() - startTime);
+        if (tickTimes.size() > 20) {
+            tickTimes.removeFirst();
+        }
+    }
+
+    private void run(ServerLevel level) {
         if (machine == null && !loadMachine()) {
             return;
         }
@@ -39,10 +49,7 @@ public class CpuSatellite extends Satellite {
             restart();
         }
 
-        var startTime = System.nanoTime();
         var ok = machine.run(ClassicPeripherals.CONFIG.satelliteCpuCycles / 20);
-        var endTime = System.nanoTime();
-        timeTaken = endTime - startTime;
         if (!ok) {
             restartTime = 100; // 5 seconds
         }
@@ -67,6 +74,23 @@ public class CpuSatellite extends Satellite {
         }
 
         return new Object[]{!machine.isHalted()};
+    }
+
+    @Override
+    public double getTickTime() {
+        if (tickTimes.isEmpty())
+            return 0;
+
+        return tickTimes.peekLast() / 1000d;
+    }
+
+    @Override
+    public double getAverageTickTime() {
+        var total = 0L;
+        for (var tickTime : tickTimes) {
+            total += tickTime;
+        }
+        return (total / (double) tickTimes.size()) / 1000d;
     }
 
     @Override

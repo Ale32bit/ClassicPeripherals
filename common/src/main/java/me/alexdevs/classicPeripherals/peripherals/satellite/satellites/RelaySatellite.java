@@ -20,4 +20,9 @@ public class RelaySatellite extends Satellite {
             broadcast(data);
         }
     }
+
+    @Override
+    public double getTickTime() {
+        return 0d;
+    }
 }

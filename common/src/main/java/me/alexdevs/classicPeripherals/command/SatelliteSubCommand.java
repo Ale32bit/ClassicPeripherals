@@ -14,6 +14,8 @@ import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.network.chat.*;
 import net.minecraft.server.level.ServerLevel;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,6 +37,11 @@ public class SatelliteSubCommand {
                                         .executes(context -> executeDestroy(context, UuidArgument.getUuid(context, "uuid"), DimensionArgument.getDimension(context, "dimension"))))
                                 .executes(context -> executeDestroy(context, UuidArgument.getUuid(context, "uuid"), null)))
                 )
+                .then(literal("dump")
+                        .executes(SatelliteSubCommand::executeDump))
+                .then(literal("view")
+                        .then(argument("uuid", UuidArgument.uuid())
+                                .executes(context -> executeView(context, UuidArgument.getUuid(context, "uuid")))))
 
                 .build();
     }
@@ -122,5 +129,54 @@ public class SatelliteSubCommand {
                                 .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, uuid))))
                 .append(" ")
                 .append(satellite.getType().getId().toString());
+    }
+
+    private static int executeDump(CommandContext<CommandSourceStack> context) {
+        var source = context.getSource();
+        var network = ClassicPeripherals.getSatelliteNetwork();
+        if (network == null) {
+            source.sendFailure(Component.literal("Satellite network is not ready!"));
+            return 0;
+        }
+
+        List<Satellite> sats = new ArrayList<>();
+        for (var level : source.getServer().getAllLevels()) {
+            sats.addAll(network.getLevelSatellites(level));
+        }
+
+        sats = sats.stream().sorted(Comparator.comparingDouble(Satellite::getTickTime).reversed()).toList();
+
+        for (var i = 0; i < Math.min(sats.size(), 15); i++) {
+            var satellite = sats.get(i);
+            final int index = i;
+            source.sendSuccess(() ->
+                    Component.empty()
+                            .append(Component.literal((index + 1) + ". "))
+                            .append(
+                                    Component.literal(satellite.getUUID().toString().substring(0, 8) + "...")
+                                            .withStyle(Style.EMPTY
+                                                    .withColor(ChatFormatting.GRAY)
+                                                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy UUID")))
+                                                    .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, satellite.getUUID().toString())))
+                            )
+                            .append(" ")
+                            .append("Last: " + satellite.getTickTime() + " ms")
+                            .append(" ")
+                            .append("Avg: " + satellite.getAverageTickTime() + " ms"), false);
+        }
+
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int executeView(CommandContext<CommandSourceStack> context, UUID uuid) {
+        var source = context.getSource();
+        var network = ClassicPeripherals.getSatelliteNetwork();
+        if (network == null) {
+            source.sendFailure(Component.literal("Satellite network is not ready!"));
+            return 0;
+        }
+
+
+        return Command.SINGLE_SUCCESS;
     }
 }

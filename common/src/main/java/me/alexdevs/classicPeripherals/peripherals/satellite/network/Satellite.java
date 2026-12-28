@@ -144,6 +144,12 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
         return new Object[]{running};
     }
 
+    public abstract double getTickTime();
+
+    public double getAverageTickTime() {
+        return getTickTime();
+    }
+
     public void destroy(Object source, boolean instant) {
         destructionPending = true;
         if (instant) {
