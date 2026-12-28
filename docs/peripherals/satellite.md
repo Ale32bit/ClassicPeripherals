@@ -182,6 +182,7 @@ The firmware has access to two devices:
 * `getX(): number`, `getY(): number`, `getZ(): number` Get the position of the satellite.
 
 An example of Satellite firmware in C language is available here: [Ale32bit/SatelliteFirmware](https://github.com/Ale32bit/SatelliteFirmware).
+There is also a Rust version: [delightfulsov/satellite-rust](https://git.proto.land/delightfulsov/satellite-rust).
 
 ## Network
 
