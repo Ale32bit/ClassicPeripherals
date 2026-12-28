@@ -3,6 +3,7 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.satellites;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.core.orbit.OrbitSystem;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.MessageData;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteNetwork;
 import me.alexdevs.classicPeripherals.peripherals.satellite.satellites.cpu.CpuSatelliteDevice;

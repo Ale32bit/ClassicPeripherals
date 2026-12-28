@@ -14,6 +14,15 @@ public abstract class SatelliteDevice {
         SatelliteDeviceType(int id) {
             this.id = id;
         }
+
+        public static SatelliteDeviceType getById(int id) {
+            for (SatelliteDeviceType type : values()) {
+                if (type.id == id) {
+                    return type;
+                }
+            }
+            return null;
+        }
     }
 
     protected final SatelliteNetwork network;
@@ -26,8 +35,8 @@ public abstract class SatelliteDevice {
         this.type = type;
     }
 
-    public void broadcast(String data) {
-        network.broadcast(new MessageData(data, this));
+    public void broadcast(MessageData data) {
+        network.broadcast(this, data);
     }
 
     public abstract void onDataReceived(MessageData data);
@@ -37,8 +46,6 @@ public abstract class SatelliteDevice {
     public abstract Vec3 getPosition();
 
     public abstract ServerLevel getLevel();
-
-    public abstract boolean canCommunicateWith(SatelliteDevice device);
 
     public SatelliteNetwork getNetwork() {
         return network;
@@ -67,7 +74,4 @@ public abstract class SatelliteDevice {
     public void tick(ServerLevel level) {
     }
 
-    public record MessageData(String message, SatelliteDevice source) {
-
-    }
 }

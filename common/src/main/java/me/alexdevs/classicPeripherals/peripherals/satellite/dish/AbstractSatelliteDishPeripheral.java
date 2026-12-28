@@ -6,6 +6,7 @@ import dan200.computercraft.api.peripheral.AttachedComputerSet;
 import dan200.computercraft.api.peripheral.IComputerAccess;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.MessageData;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteDevice;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteNetwork;
 import me.alexdevs.classicPeripherals.utils.LuaUtils;
@@ -48,7 +49,7 @@ public abstract class AbstractSatelliteDishPeripheral extends SatelliteDevice im
     }
 
     @Override
-    public void broadcast(String data) {
+    public void broadcast(MessageData data) {
         if (canTransreceive()) {
             super.broadcast(data);
         }
@@ -56,10 +57,6 @@ public abstract class AbstractSatelliteDishPeripheral extends SatelliteDevice im
     }
 
     public abstract boolean canTransreceive();
-
-    public boolean canCommunicateWith(SatelliteDevice device) {
-        return device.getDeviceType() == SatelliteDeviceType.SATELLITE;
-    }
 
     @LuaFunction(value = "setChannel", mainThread = true)
     public final void luaSetChannel(int channel) throws LuaException {
@@ -75,6 +72,6 @@ public abstract class AbstractSatelliteDishPeripheral extends SatelliteDevice im
 
     @LuaFunction("broadcast")
     public final void luaBroadcast(String data) {
-        broadcast(data);
+        broadcast(new MessageData(this, data, SatelliteDeviceType.SATELLITE));
     }
 }

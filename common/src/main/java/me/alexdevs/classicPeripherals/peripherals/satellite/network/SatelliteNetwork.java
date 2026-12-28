@@ -132,8 +132,7 @@ public class SatelliteNetwork {
         }
     }
 
-    public void broadcast(SatelliteDevice.MessageData data) {
-        var source = data.source();
+    public void broadcast(SatelliteDevice source, MessageData data) {
         var channel = source.getChannel();
         var level = source.getLevel();
         var sourcePosition = source.getPosition();
@@ -142,11 +141,19 @@ public class SatelliteNetwork {
 
         var flatSource = flatPosition(sourcePosition);
 
+        if (data.traversed().contains(source)) {
+            return;
+        }
+
+        data.traversed().add(source);
+        data.hops().add(source);
+
         var receivers = devices.stream()
                 .filter(receiver
                         -> receiver.getChannel() == channel // same channel
                         && !receiver.equals(source) // not source
-                        && receiver.canCommunicateWith(source) // different type: sats can talk to dishes and dishes can talk to sats.
+                        && receiver.getDeviceType() == data.target()
+                        && !data.traversed().contains(receiver)
                 )
                 .toList();
 

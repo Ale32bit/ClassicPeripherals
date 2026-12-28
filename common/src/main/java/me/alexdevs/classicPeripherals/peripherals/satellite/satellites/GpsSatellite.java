@@ -1,6 +1,7 @@
 package me.alexdevs.classicPeripherals.peripherals.satellite.satellites;
 
 import me.alexdevs.classicPeripherals.ModRegistry;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.MessageData;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteNetwork;
 import net.minecraft.core.BlockPos;
@@ -18,7 +19,7 @@ public class GpsSatellite extends Satellite {
         var gameTime = level.getGameTime();
         // every 20 ticks (1 second) broadcast GPS coordinates of the satellite.
         if (gameTime % 20 == 0) {
-            broadcast(serializeBlockPos());
+            broadcast(new MessageData(this, serializeBlockPos(), SatelliteDeviceType.DISH));
         }
     }
 

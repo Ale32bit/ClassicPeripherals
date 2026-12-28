@@ -3,8 +3,11 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.satellites.cpu;
 import me.alexdevs.classicPeripherals.core.orbit.OrbitDevice;
 import me.alexdevs.classicPeripherals.core.orbit.OrbitFunction;
 import me.alexdevs.classicPeripherals.core.orbit.OrbitSystem;
+import me.alexdevs.classicPeripherals.core.orbit.Utils;
 import me.alexdevs.classicPeripherals.core.riscv.Machine;
 import me.alexdevs.classicPeripherals.core.riscv.Trap;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.MessageData;
+import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteDevice;
 import me.alexdevs.classicPeripherals.peripherals.satellite.satellites.CpuSatellite;
 
 import java.nio.charset.StandardCharsets;
@@ -23,11 +26,16 @@ public class CpuSatelliteDevice extends OrbitDevice {
     private int send(Machine machine, int[] args) throws Trap {
         var bufferStart = args[0];
         var length = args[1];
+        var recipientType = args[2];
+        var deviceType = SatelliteDevice.SatelliteDeviceType.getById(recipientType);
+        if (deviceType == null) {
+            deviceType = SatelliteDevice.SatelliteDeviceType.DISH;
+        }
 
         var buffer = machine.memory().read(bufferStart, length);
-        var message = new String(buffer, StandardCharsets.ISO_8859_1);
+        var message = Utils.fstring(buffer);
 
-        satellite.broadcast(message);
+        satellite.broadcast(new MessageData(satellite, message, deviceType));
 
         return buffer.length;
     }
@@ -69,7 +77,6 @@ public class CpuSatelliteDevice extends OrbitDevice {
     }
 
     // sourceType(): int - Get the source type of the next incoming message.
-    // 0 = sat; 1 = dish
     @OrbitFunction(5)
     private int sourceType(Machine machine, int[] args) {
         var data = satellite.getDataQueue().peek();

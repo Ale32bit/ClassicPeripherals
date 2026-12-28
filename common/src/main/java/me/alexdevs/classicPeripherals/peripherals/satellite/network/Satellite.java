@@ -4,7 +4,6 @@ import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.api.SatelliteType;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.SatelliteLauncherBlockEntity;
-import me.alexdevs.classicPeripherals.platform.RegistrySupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponentMap;
@@ -118,11 +117,6 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
     @Override
     public Vec3 getPosition() {
         return position.getCenter();
-    }
-
-    @Override
-    public boolean canCommunicateWith(SatelliteDevice device) {
-        return device.getDeviceType() == SatelliteDeviceType.DISH;
     }
 
     public BlockPos getBlockPos() {
