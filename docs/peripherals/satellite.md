@@ -181,6 +181,8 @@ The firmware has access to two devices:
 * `getWorldTime(): number` Get the world day time.
 * `getX(): number`, `getY(): number`, `getZ(): number` Get the position of the satellite.
 
+An example of Satellite firmware in C language is available here: [Ale32bit/SatelliteFirmware](https://github.com/Ale32bit/SatelliteFirmware).
+
 ## Network
 
 Satellites and dishes communicate through channels, like radio frequencies. Both must be tuned to the same channel,
