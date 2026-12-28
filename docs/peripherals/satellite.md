@@ -159,29 +159,87 @@ it. Firmware can be flashed before launch with the `flash` method or program, or
 The machine has **64 KiB** of memory and executes **20,000 instructions per second** (configurable). If the firmware
 crashes, the satellite automatically restarts after **5 seconds**.
 
-The firmware has access to two devices:
+Firmware is **RISC-V** machine code, not Lua: devices are accessed through system calls (`ecall`), and each device exposes
+numbered methods. The [SatelliteFirmware](https://github.com/Ale32bit/SatelliteFirmware) repository provides a C SDK
+with headers (`machine.h`, `system.h`, `satellite.h`, `world.h`) that wrap these calls.
+
+#### System calls
+
+* `halt(code: int32): void` Halt the machine. The satellite will restart later.
+* `poll(): int32` Wait for something to happen, pausing the machine. Returns the ID of the device that woke it up,
+  for example when a message is received by the `satellite` device.
+* `call(deviceid: int32, methodid: uint32, arg1: uintptr, arg2: uintptr, arg3: uintptr, arg4: uintptr): int32`
+  Call a method of a device. Every device also exposes method `0`, `type(buffer, capacity, deviceid)`, which writes
+  the device type name into the buffer.
+* `find(buffer: void*, length: uint32): int32` Get the ID of a device by type name, such as `"satellite"`, `"world"`
+  or `"system"`. Returns `0` if the device is not found.
+
+#### `system` device
+
+* `system_time(deviceid: int32): int32` Current system time in milliseconds.
+* `system_timer(deviceid: int32, time: uint32): void` Set a timer. The machine is woken up with the device ID when it
+  elapses. The time is expressed in game ticks, 20 per second.
+* `system_random(deviceid: int32, min: int32, max: int32): int32` A random integer between `min` (inclusive) and
+  `max` (exclusive).
 
 #### `satellite` device
 
-* `send(index: number, length: number, recipientType: number): number` Broadcast a message read from the machine
-  memory. `recipientType` is `0` for satellites or `1` for dishes. Returns the number of bytes sent.
-* `receive(index: number, length: number): number` Write the next incoming message into the machine memory.
-  Returns the number of bytes received, or `0` if no message is available.
-* `available(): number` Get the number of incoming messages.
-* `size(): number` Get the size in bytes of the next incoming message.
-* `sourceType(): number` Get the device type of the sender of the next incoming message: `0` for satellites, `1`
-  for dishes.
-* `setChannel(channel: number): number` Set the satellite channel, from 0 to 65535.
-* `getChannel(): number` Get the satellite channel.
-* `getDistance(): number` Get the distance between the satellite and the sender of the next incoming message.
-* `destroy(): number` Destroy the satellite.
+Messages can be sent to the type `SATELLITE` (0) or `DISH` (1).
+
+* `satellite_send(deviceid: int32, buffer: void*, length: uint32, targettype: enum type): int32` Broadcast a message
+  read from the machine memory. Returns the number of bytes sent.
+* `satellite_receive(deviceid: int32, buffer: void*, capacity: uint32): int32` Write the next incoming message into
+  the machine memory, up to `capacity` bytes. Returns the number of bytes received, or `0` if no message is available.
+* `satellite_receiveat(deviceid: int32, buffer: void*, offset: uint32, capacity: uint32): int32` Like
+  `satellite_receive`, but writes at the given offset in the buffer.
+* `satellite_available(deviceid: int32): int32` Get the number of incoming messages.
+* `satellite_size(deviceid: int32): int32` Get the size in bytes of the next incoming message.
+* `satellite_sourcetype(deviceid: int32): int32` Get the device type of the sender of the next incoming message:
+  `0` for satellites, `1` for dishes.
+* `satellite_setchannel(deviceid: int32, channel: uint32): int32` Set the satellite channel, from 0 to 65535.
+* `satellite_getchannel(deviceid: int32): int32` Get the satellite channel.
+* `satellite_distance(deviceid: int32): float` Get the distance between the satellite and the sender of the next
+  incoming message.
+* `satellite_destroy(deviceid: int32): void` Destroy the satellite.
 
 #### `world` device
 
-* `getWorldTime(): number` Get the world day time.
-* `getX(): number`, `getY(): number`, `getZ(): number` Get the position of the satellite.
+* `world_time(deviceid: int32): int32` Get the world day time.
+* `world_x(deviceid: int32): int32`, `world_y(deviceid: int32): int32`, `world_z(deviceid: int32): int32` Get the
+  position of the satellite.
 
-An example of Satellite firmware in C language is available here: [Ale32bit/SatelliteFirmware](https://github.com/Ale32bit/SatelliteFirmware).
+#### Example
+
+```c
+#include "machine.h"
+#include "satellite.h"
+
+int main(void)
+{
+    const char message[] = "Hello, World!";
+
+    int32_t satId = find("satellite", 10);
+
+    satellite_send(satId, message, sizeof(message) - 1, DISH);
+
+    while (1)
+    {
+        if (poll() == satId)
+        {
+            while (satellite_available(satId) > 0)
+            {
+                char buffer[1024];
+                int32_t length = satellite_receive(satId, buffer, sizeof(buffer));
+                if (length > 0)
+                    satellite_send(satId, buffer, length, DISH);
+            }
+        }
+    }
+}
+```
+
+A complete example of Satellite firmware in C language is available here:
+[Ale32bit/SatelliteFirmware](https://github.com/Ale32bit/SatelliteFirmware).
 There is also a Rust version: [delightfulsov/satellite-rust](https://git.proto.land/delightfulsov/satellite-rust).
 
 ## Network

@@ -1,5 +1,6 @@
 package me.alexdevs.classicPeripherals.peripherals.satellite.network;
 
+import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.utils.Point2i;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -52,6 +53,8 @@ public class SatelliteNetwork {
             var stateManager = getStateManager(device.getLevel());
             stateManager.getData().put(satelliteState.pos().atY(0), satelliteState);
             stateManager.setDirty();
+
+            ClassicPeripherals.LOGGER.info("Created satellite {} {} at {}", sat.getType().getId(), sat.getUUID(), satelliteState.pos());
         }
     }
 
@@ -66,6 +69,8 @@ public class SatelliteNetwork {
             var stateManager = getStateManager(device.getLevel());
             stateManager.getData().remove(satelliteState.pos().atY(0));
             stateManager.setDirty();
+
+            ClassicPeripherals.LOGGER.info("Removed satellite {} {} at {}", sat.getType().getId(), sat.getUUID(), satelliteState.pos());
         }
     }
 
