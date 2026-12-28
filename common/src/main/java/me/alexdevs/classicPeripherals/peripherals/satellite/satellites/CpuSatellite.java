@@ -81,16 +81,19 @@ public class CpuSatellite extends Satellite {
         if (tickTimes.isEmpty())
             return 0;
 
-        return tickTimes.peekLast() / 1000d;
+        return tickTimes.peekLast() / 1_000_000d;
     }
 
     @Override
     public double getAverageTickTime() {
+        if (tickTimes.isEmpty())
+            return 0;
+
         var total = 0L;
         for (var tickTime : tickTimes) {
             total += tickTime;
         }
-        return (total / (double) tickTimes.size()) / 1000d;
+        return (total / (double) tickTimes.size()) / 1_000_000d;
     }
 
     @Override

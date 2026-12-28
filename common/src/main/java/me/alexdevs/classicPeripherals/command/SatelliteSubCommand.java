@@ -144,26 +144,34 @@ public class SatelliteSubCommand {
             sats.addAll(network.getLevelSatellites(level));
         }
 
+        if (sats.isEmpty()) {
+            source.sendFailure(Component.literal("No satellites found!"));
+            return 0;
+        }
+
         sats = sats.stream().sorted(Comparator.comparingDouble(Satellite::getTickTime).reversed()).toList();
 
+        var output = Component.literal("Top 15 satellites by tick time");
         for (var i = 0; i < Math.min(sats.size(), 15); i++) {
             var satellite = sats.get(i);
-            final int index = i;
-            source.sendSuccess(() ->
-                    Component.empty()
-                            .append(Component.literal((index + 1) + ". "))
-                            .append(
-                                    Component.literal(satellite.getUUID().toString().substring(0, 8) + "...")
-                                            .withStyle(Style.EMPTY
-                                                    .withColor(ChatFormatting.GRAY)
-                                                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy UUID")))
-                                                    .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, satellite.getUUID().toString())))
-                            )
-                            .append(" ")
-                            .append("Last: " + satellite.getTickTime() + " ms")
-                            .append(" ")
-                            .append("Avg: " + satellite.getAverageTickTime() + " ms"), false);
+            output = output
+                    .append("\n")
+                    .append(Component.literal((i + 1) + ". "))
+                    .append(
+                            Component.literal(satellite.getUUID().toString().substring(0, 8) + "...")
+                                    .withStyle(Style.EMPTY
+                                            .withColor(ChatFormatting.GRAY)
+                                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy UUID")))
+                                            .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, satellite.getUUID().toString())))
+                    )
+                    .append(" ")
+                    .append(String.format("Last: %.02f ms", satellite.getTickTime()))
+                    .append(" ")
+                    .append(String.format("Avg: %.02f ms", satellite.getAverageTickTime()));
         }
+
+        final var out = output;
+        source.sendSuccess(() -> out, false);
 
         return Command.SINGLE_SUCCESS;
     }
@@ -176,6 +184,27 @@ public class SatelliteSubCommand {
             return 0;
         }
 
+        Satellite satellite = null;
+        for (var level : source.getServer().getAllLevels()) {
+            var sat = network.getSatellite(level, uuid);
+            if (sat.isPresent()) {
+                satellite = sat.get();
+                break;
+            }
+        }
+
+        if (satellite == null) {
+            source.sendFailure(Component.literal("Satellite not found!"));
+            return 0;
+        }
+
+        var output = getSatelliteInfo(satellite)
+                .append("\n")
+                .append(String.format("Last: %.02f ms", satellite.getTickTime()))
+                .append(" ")
+                .append(String.format("Avg: %.02f ms", satellite.getAverageTickTime()));
+
+        source.sendSuccess(() -> output, false);
 
         return Command.SINGLE_SUCCESS;
     }
