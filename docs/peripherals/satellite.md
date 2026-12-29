@@ -254,9 +254,19 @@ Messages are routed by **device type**:
 * CPU satellites can target either with the `send` function.
 * Relay satellites only forward messages targeted at satellites.
 
-The maximum range of the network is **16384** blocks by default, configurable in the configuration file. The effective
-range of a transmission is the maximum between the sender and the receiver range, measured on the horizontal (X/Z)
-plane.
+The range of a satellite depends on its altitude: it grows linearly from `satelliteMinRange` (default **8192**) at
+**Y3000** to `satelliteMaxRange` (default **12288**) at **Y6000**, both configurable in the configuration file.
+
+$$\large \text{Range} = s_{min} + \frac{y - 3000}{3000} \cdot (s_{max} - s_{min})$$
+
+Where:
+
+- $y$ is the Y coordinate of the satellite.
+- $s_{min}$ is the `satelliteMinRange` configuration value (8192 by default).
+- $s_{max}$ is the `satelliteMaxRange` configuration value (12288 by default).
+
+Dishes have no range of their own. The effective range of a transmission is the maximum between the sender and the
+receiver range, measured on the horizontal (X/Z) plane, so links involving a dish rely on the satellite range.
 
 ### Destruction
 

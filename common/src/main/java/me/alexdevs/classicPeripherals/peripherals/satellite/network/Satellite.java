@@ -32,6 +32,8 @@ import java.util.function.Supplier;
 
 public abstract class Satellite extends SatelliteDevice implements DataComponentHolder {
     public static final int MAX_DATA_QUEUE_SIZE = 255;
+    public final static int MIN_HEIGHT = 3000;
+    public final static int MAX_HEIGHT = 6000;
     protected final static RandomSource random = RandomSource.create();
 
     protected final Queue<MessageData> dataQueue = new ArrayDeque<>(20);
@@ -111,7 +113,9 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
 
     @Override
     public int getRange() {
-        return ClassicPeripherals.CONFIG.satelliteRange;
+        var relAltitude = (position.getY() - MIN_HEIGHT) / (double) (MAX_HEIGHT - MIN_HEIGHT);
+        var offRangeMax = ClassicPeripherals.CONFIG.satelliteMaxRange - ClassicPeripherals.CONFIG.satelliteMinRange;
+        return (int)(relAltitude * offRangeMax + ClassicPeripherals.CONFIG.satelliteMinRange);
     }
 
     @Override

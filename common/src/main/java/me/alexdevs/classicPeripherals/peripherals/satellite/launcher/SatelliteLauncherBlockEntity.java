@@ -59,9 +59,6 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         }
     }
 
-    public final static int MIN_HEIGHT = 3000;
-    public final static int MAX_HEIGHT = 6000;
-
     public final static int MAX_ROCKET_POWER = 3;
 
     private final SatelliteLauncherPeripheral peripheral = new SatelliteLauncherPeripheral(this);
@@ -167,13 +164,13 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
 
     private int getMajorY() {
         var power = getRocketPowerPercentage();
-        var range = MAX_HEIGHT - MIN_HEIGHT;
-        return (int) (range * power + MIN_HEIGHT);
+        var range = Satellite.MAX_HEIGHT - Satellite.MIN_HEIGHT;
+        return (int) (range * power + Satellite.MIN_HEIGHT);
     }
 
     private int getMinorY() {
         var fuel = getFuelPercentage();
-        var range = (MAX_HEIGHT - MIN_HEIGHT) / MAX_ROCKET_POWER;
+        var range = (Satellite.MAX_HEIGHT - Satellite.MIN_HEIGHT) / MAX_ROCKET_POWER;
         return (int) (range * fuel);
     }
 
