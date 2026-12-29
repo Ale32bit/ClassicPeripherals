@@ -60,7 +60,7 @@ local function launch()
     local uuid = launcher.launch()
 
     print("Satellite launched with UUID:")
-    print(" -", uuid)
+    print(" -", uuid:sub(1, 8) .. "...")
     print("Saving to setting 'satellite.uuid'...")
     settings.set("satellite.uuid", uuid)
     settings.save()
