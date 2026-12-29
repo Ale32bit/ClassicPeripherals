@@ -4,6 +4,7 @@ import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.api.SatelliteType;
 import me.alexdevs.classicPeripherals.core.Crypto;
+import me.alexdevs.classicPeripherals.integrations.SableIntegration;
 import me.alexdevs.classicPeripherals.peripherals.satellite.SatelliteItem;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.screen.SatelliteLauncherMenu;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
@@ -189,9 +190,11 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
             return Optional.empty();
         }
 
-        var x = this.getBlockPos().getX();
+        BlockPos pos = SableIntegration.getTranslatedPos(getLevel(), this.getBlockPos());
+
+        var x = pos.getX();
         var y = getTargetY();
-        var z = this.getBlockPos().getZ();
+        var z = pos.getZ();
 
         if (!(satelliteStack.getItem() instanceof SatelliteItem satItem)) {
             return Optional.empty();
@@ -223,7 +226,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         launchTime = 0;
         markUpdated();
 
-        level.playSound(null, getBlockPos().above(), ModRegistry.Sounds.SATELLITE_LAUNCH.get(), SoundSource.BLOCKS, 1, 1);
+        level.playSound(null, pos.above(), ModRegistry.Sounds.SATELLITE_LAUNCH.get(), SoundSource.BLOCKS, 1, 1);
 
         return Optional.of(uuid);
     }
@@ -252,17 +255,19 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
             return ReadyResult.NO_FUEL;
         }
 
-        if (!this.getLevel().canSeeSky(this.getBlockPos().above())) {
+        BlockPos pos = SableIntegration.getTranslatedPos(getLevel(), this.getBlockPos());
+
+        if (!this.getLevel().canSeeSky(pos.above())) {
             return ReadyResult.OBSTRUCTED;
         }
 
         var network = ClassicPeripherals.getSatelliteNetwork();
 
-        if (network.hasSatellite((ServerLevel) getLevel(), Point2i.of(this.getBlockPos()))) {
+        if (network.hasSatellite((ServerLevel) getLevel(), Point2i.of(pos))) {
             return ReadyResult.OCCUPIED;
         }
 
-        var satsInRange = network.getSatellitesInRange((ServerLevel) getLevel(), Point2i.of(this.getBlockPos()), 8);
+        var satsInRange = network.getSatellitesInRange((ServerLevel) getLevel(), Point2i.of(pos), 8);
 
         if (!satsInRange.isEmpty()) {
             return ReadyResult.CROWDED;
@@ -368,7 +373,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
         }
 
         var satChunk = new ChunkPos(satellite.get().getBlockPos());
-        var thisChunk = new ChunkPos(this.getBlockPos());
+        var thisChunk = new ChunkPos(SableIntegration.getTranslatedPos(level, this.getBlockPos()));
 
         if (satChunk.x != thisChunk.x || satChunk.z != thisChunk.z) {
             return Optional.empty();
