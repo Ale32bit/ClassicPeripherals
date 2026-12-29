@@ -1,6 +1,8 @@
 package me.alexdevs.classicPeripherals.peripherals.radio;
 
-import dan200.computercraft.api.lua.*;
+import dan200.computercraft.api.lua.ILuaContext;
+import dan200.computercraft.api.lua.LuaException;
+import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.peripheral.AttachedComputerSet;
 import dan200.computercraft.api.peripheral.IComputerAccess;
 import dan200.computercraft.api.peripheral.IPeripheral;
@@ -30,8 +32,9 @@ public abstract class AbstractRadioPeripheral implements IPeripheral {
         computers.add(computer);
 
         var network = ClassicPeripherals.getRadioNetwork();
-        Objects.requireNonNull(network);
-        network.addReceiver(this);
+        if (network != null) {
+            network.addReceiver(this);
+        }
     }
 
     @Override
@@ -40,8 +43,9 @@ public abstract class AbstractRadioPeripheral implements IPeripheral {
 
         if (!computers.hasComputers()) {
             var network = ClassicPeripherals.getRadioNetwork();
-            Objects.requireNonNull(network);
-            network.removeReceiver(this);
+            if (network != null) {
+                network.removeReceiver(this);
+            }
         }
     }
 
@@ -131,9 +135,10 @@ public abstract class AbstractRadioPeripheral implements IPeripheral {
         }
 
         var network = ClassicPeripherals.getRadioNetwork();
-        Objects.requireNonNull(network);
-        network.broadcast(this, data);
-        ping();
+        if(network != null) {
+            network.broadcast(this, data);
+            ping();
+        }
     }
 
     @LuaFunction("canBroadcast")

@@ -6,7 +6,6 @@ import me.alexdevs.classicPeripherals.peripherals.radio.AbstractRadioPeripheral;
 import net.minecraft.core.Direction;
 
 import java.util.Collections;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -27,13 +26,15 @@ public class RadioNetwork {
     }
 
     public void addReceiver(AbstractRadioPeripheral receiver) {
-        Objects.requireNonNull(receiver);
-        receivers.add(receiver);
+        if (receiver != null) {
+            receivers.add(receiver);
+        }
     }
 
     public void removeReceiver(AbstractRadioPeripheral receiver) {
-        Objects.requireNonNull(receiver);
-        receivers.remove(receiver);
+        if (receiver != null) {
+            receivers.remove(receiver);
+        }
     }
 
     public void broadcast(AbstractRadioPeripheral source, String data) {

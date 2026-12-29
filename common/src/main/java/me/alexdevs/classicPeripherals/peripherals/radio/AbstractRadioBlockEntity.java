@@ -14,11 +14,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Objects;
-
 public abstract class AbstractRadioBlockEntity extends BlockEntity {
     public static class RadioPeripheral extends AbstractRadioPeripheral {
         private final AbstractRadioBlockEntity be;
+
         public RadioPeripheral(AbstractRadioBlockEntity be) {
             this.be = be;
         }
@@ -132,15 +131,17 @@ public abstract class AbstractRadioBlockEntity extends BlockEntity {
     public void validate() {
         isValid = true;
         var network = ClassicPeripherals.getRadioNetwork();
-        Objects.requireNonNull(network);
-        network.addReceiver(peripheral);
+        if (network != null) {
+            network.addReceiver(peripheral);
+        }
     }
 
     public void invalidate() {
         isValid = false;
         var network = ClassicPeripherals.getRadioNetwork();
-        Objects.requireNonNull(network);
-        network.removeReceiver(peripheral);
+        if (network != null) {
+            network.removeReceiver(peripheral);
+        }
     }
 
     public void ping() {
@@ -155,12 +156,14 @@ public abstract class AbstractRadioBlockEntity extends BlockEntity {
 
     /**
      * Get the position of the antenna block.
+     *
      * @return Physical position of the antenna block
      */
     public abstract BlockPos getAntennaBlockPos();
 
     /**
      * Get the position of the antenna used for radio communication.
+     *
      * @return Get the logical position of the antenna block.
      */
     public Vec3 getAntennaRadioPos() {
@@ -197,6 +200,6 @@ public abstract class AbstractRadioBlockEntity extends BlockEntity {
             return maxRange;
         }
 
-        return (int)(maxRange * Math.pow(RANGE_COEFFICIENT, (y - ClassicPeripherals.CONFIG.radioTowerMinY)));
+        return (int) (maxRange * Math.pow(RANGE_COEFFICIENT, (y - ClassicPeripherals.CONFIG.radioTowerMinY)));
     }
 }

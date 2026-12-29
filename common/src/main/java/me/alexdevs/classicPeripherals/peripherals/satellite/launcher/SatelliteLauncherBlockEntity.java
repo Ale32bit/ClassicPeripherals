@@ -36,7 +36,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -362,7 +361,9 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
     private Optional<Satellite> getSatellite(UUID uuid) {
         var level = getLevel();
         var network = ClassicPeripherals.getSatelliteNetwork();
-        Objects.requireNonNull(network);
+        if (network == null) {
+            return Optional.empty();
+        }
         var satellite = network.getSatellite((ServerLevel) level, uuid);
 
         if (satellite.isEmpty()) {
