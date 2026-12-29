@@ -4,7 +4,7 @@ import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.turtle.*;
 import dan200.computercraft.api.upgrades.UpgradeType;
 import me.alexdevs.classicPeripherals.ModRegistry;
-import me.alexdevs.classicPeripherals.peripherals.satellite.network.SatelliteDevice;
+import me.alexdevs.classicPeripherals.integrations.SableIntegration;
 import me.alexdevs.classicPeripherals.peripherals.satellite.dish.AbstractSatelliteDishPeripheral;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +38,7 @@ public class TurtleSatellite extends AbstractTurtleUpgrade {
 
         @Override
         public Vec3 getPosition() {
-            return turtle.getPosition().getCenter();
+            return SableIntegration.getTranslatedPos(getLevel(), turtle.getPosition().getCenter());
         }
 
         @Override
