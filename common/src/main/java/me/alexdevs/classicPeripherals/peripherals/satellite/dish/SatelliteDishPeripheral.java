@@ -1,6 +1,7 @@
 package me.alexdevs.classicPeripherals.peripherals.satellite.dish;
 
 import dan200.computercraft.api.peripheral.IPeripheral;
+import me.alexdevs.classicPeripherals.integrations.SableIntegration;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -19,7 +20,7 @@ public class SatelliteDishPeripheral extends AbstractSatelliteDishPeripheral {
 
     @Override
     public Vec3 getPosition() {
-        return Vec3.atLowerCornerOf(dish.getBlockPos().relative(dish.getDirection()));
+        return SableIntegration.getTranslatedPos(getLevel(), Vec3.atLowerCornerOf(dish.getBlockPos().relative(dish.getDirection())));
     }
 
     @Override
