@@ -3,6 +3,7 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.launcher;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
 import me.alexdevs.classicPeripherals.api.SatelliteType;
+import me.alexdevs.classicPeripherals.core.Crypto;
 import me.alexdevs.classicPeripherals.peripherals.satellite.SatelliteItem;
 import me.alexdevs.classicPeripherals.peripherals.satellite.launcher.screen.SatelliteLauncherMenu;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
@@ -30,7 +31,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import org.apache.commons.codec.binary.Base64;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -305,7 +305,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
                 satelliteStack.set(DataComponents.CUSTOM_NAME, Component.literal(label));
             }
 
-            var data = Base64.encodeBase64String(firmware.getBytes(StandardCharsets.ISO_8859_1));
+            var data = Crypto.encodeBase64(firmware);
             satelliteStack.set(ModRegistry.DataComponents.FIRMWARE.get(), data);
         }
     }
@@ -322,7 +322,7 @@ public class SatelliteLauncherBlockEntity extends BlockEntity implements MenuPro
             return false;
         }
 
-        satellite.get().set(ModRegistry.DataComponents.FIRMWARE.get(), Base64.encodeBase64String(bin));
+        satellite.get().set(ModRegistry.DataComponents.FIRMWARE.get(), Crypto.encodeBase64(bin));
 
         return true;
     }

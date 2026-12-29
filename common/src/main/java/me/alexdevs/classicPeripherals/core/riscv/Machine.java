@@ -1,6 +1,6 @@
 package me.alexdevs.classicPeripherals.core.riscv;
 
-import org.apache.commons.codec.binary.Base64;
+import me.alexdevs.classicPeripherals.core.Crypto;
 import org.bouncycastle.util.Arrays;
 
 import java.util.HashMap;
@@ -57,7 +57,7 @@ public class Machine {
         }
 
         return new State(
-                Base64.encodeBase64String(memory),
+                Crypto.encodeBase64(memory),
                 registers,
                 floatRegisters,
                 cpu.pc,
@@ -68,7 +68,7 @@ public class Machine {
     }
 
     public void apply(State state) {
-        memory.restore(Base64.decodeBase64(state.memory()));
+        memory.restore(Crypto.decodeBase64Buffer(state.memory()));
         cpu.pc = state.pc();
         var registers = cpu.registers.raw();
         for (var i = 0; i < state.registers().size(); i++) {

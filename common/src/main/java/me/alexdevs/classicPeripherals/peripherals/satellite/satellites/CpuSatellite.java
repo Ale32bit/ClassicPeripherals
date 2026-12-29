@@ -2,6 +2,7 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.satellites;
 
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.ModRegistry;
+import me.alexdevs.classicPeripherals.core.Crypto;
 import me.alexdevs.classicPeripherals.core.orbit.OrbitSystem;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.MessageData;
 import me.alexdevs.classicPeripherals.peripherals.satellite.network.Satellite;
@@ -10,7 +11,6 @@ import me.alexdevs.classicPeripherals.peripherals.satellite.satellites.cpu.CpuSa
 import me.alexdevs.classicPeripherals.peripherals.satellite.satellites.cpu.WorldDevice;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import org.bouncycastle.util.encoders.Base64;
 
 import java.util.LinkedList;
 import java.util.Queue;
@@ -119,7 +119,7 @@ public class CpuSatellite extends Satellite {
     private OrbitSystem createMachine() {
         var firmware = getOrDefault(ModRegistry.DataComponents.FIRMWARE.get(), "");
         var machine = new OrbitSystem();
-        machine.loadFirmware(Base64.decode(firmware));
+        machine.loadFirmware(Crypto.decodeBase64Buffer(firmware));
         return machine;
     }
 

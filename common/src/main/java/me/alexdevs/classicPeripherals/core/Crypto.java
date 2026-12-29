@@ -1,4 +1,4 @@
-package me.alexdevs.classicPeripherals.peripherals.crypto;
+package me.alexdevs.classicPeripherals.core;
 
 import org.bouncycastle.crypto.Digest;
 import org.bouncycastle.crypto.InvalidCipherTextException;
@@ -235,8 +235,16 @@ public class Crypto {
         return Base64.getEncoder().encodeToString(data.getBytes(CHARSET));
     }
 
+    public static String encodeBase64(byte[] data) {
+        return Base64.getEncoder().encodeToString(data);
+    }
+
     public static String decodeBase64(String data) {
         return new String(Base64.getDecoder().decode(data), CHARSET);
+    }
+
+    public static byte[] decodeBase64Buffer(String data) {
+        return Base64.getDecoder().decode(data);
     }
 
     public static String encryptAes(String data, String key, String iv) throws BadPaddingException {
