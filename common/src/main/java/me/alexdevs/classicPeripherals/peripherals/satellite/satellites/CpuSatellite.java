@@ -19,23 +19,13 @@ import java.util.UUID;
 public class CpuSatellite extends Satellite {
     protected OrbitSystem machine;
     private int restartTime = 0;
-    private final LinkedList<Long> tickTimes = new LinkedList<>();
 
     public CpuSatellite(SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
         super(ModRegistry.Satellites.CPU, network, uuid, position, level);
     }
 
     @Override
-    public void tick(ServerLevel level) {
-        var startTime = System.nanoTime();
-        run(level);
-        tickTimes.add(System.nanoTime() - startTime);
-        if (tickTimes.size() > 20) {
-            tickTimes.removeFirst();
-        }
-    }
-
-    private void run(ServerLevel level) {
+    public void update(ServerLevel level) {
         if (machine == null && !loadMachine()) {
             return;
         }
@@ -74,26 +64,6 @@ public class CpuSatellite extends Satellite {
         }
 
         return new Object[]{!machine.isHalted()};
-    }
-
-    @Override
-    public double getTickTime() {
-        if (tickTimes.isEmpty())
-            return 0;
-
-        return tickTimes.peekLast() / 1_000_000d;
-    }
-
-    @Override
-    public double getAverageTickTime() {
-        if (tickTimes.isEmpty())
-            return 0;
-
-        var total = 0L;
-        for (var tickTime : tickTimes) {
-            total += tickTime;
-        }
-        return (total / (double) tickTimes.size()) / 1_000_000d;
     }
 
     @Override

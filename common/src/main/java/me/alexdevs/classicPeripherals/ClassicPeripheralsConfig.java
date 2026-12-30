@@ -57,13 +57,13 @@ public class ClassicPeripheralsConfig extends WrappedConfig {
     @Comment("Toggle whether the presence sensor can automatically scan for players.")
     public boolean presenceSensorAutomaticScan = true;
 
-    @Comment("The maximum range of the Satellites.")
+    @Comment("The higher range of the Satellites. This is not max possible range.")
     @IntegerRange(min = 1, max = Integer.MAX_VALUE)
-    public int satelliteMaxRange = 1024 * 12;
+    public int satelliteHighRange = 1024 * 12;
 
-    @Comment("The minimum range of the Satellites.")
+    @Comment("The lower range of the Satellites.")
     @IntegerRange(min = 1, max = Integer.MAX_VALUE)
-    public int satelliteMinRange = 1024 * 8;
+    public int satelliteLowRange = 1024 * 8;
 
     @Comment("Clock speed of the CPU type of Satellite. Instructions per second.")
     @IntegerRange(min = 1, max = Integer.MAX_VALUE)

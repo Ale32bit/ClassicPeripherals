@@ -15,7 +15,7 @@ public class GpsSatellite extends Satellite {
     }
 
     @Override
-    public void tick(ServerLevel level) {
+    public void update(ServerLevel level) {
         var gameTime = level.getGameTime();
         // every 20 ticks (1 second) broadcast GPS coordinates of the satellite.
         if (gameTime % 20 == 0) {
@@ -25,10 +25,5 @@ public class GpsSatellite extends Satellite {
 
     private String serializeBlockPos() {
         return String.format("%d;%d;%d", position.getX(), position.getY(), position.getZ());
-    }
-
-    @Override
-    public double getTickTime() {
-        return 0d;
     }
 }

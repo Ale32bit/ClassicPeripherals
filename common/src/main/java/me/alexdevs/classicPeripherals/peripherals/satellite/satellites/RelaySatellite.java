@@ -14,15 +14,10 @@ public class RelaySatellite extends Satellite {
     }
 
     @Override
-    public void tick(ServerLevel level) {
+    public void update(ServerLevel level) {
         while (!dataQueue.isEmpty()) {
             var data = dataQueue.poll();
             broadcast(data);
         }
-    }
-
-    @Override
-    public double getTickTime() {
-        return 0d;
     }
 }

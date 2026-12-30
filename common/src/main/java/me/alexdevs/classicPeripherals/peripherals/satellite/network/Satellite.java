@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayDeque;
+import java.util.LinkedList;
 import java.util.Queue;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -47,6 +48,7 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
     protected Object destructionSource = null;
     protected boolean running = true;
     protected final PatchedDataComponentMap components;
+    protected final LinkedList<Long> tickTimes = new LinkedList<>();
 
     public Satellite(Supplier<? extends SatelliteType<? extends Satellite>> type, SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
         super(network, SatelliteDeviceType.SATELLITE);
@@ -99,6 +101,18 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
     }
 
     @Override
+    public void tick(ServerLevel level) {
+        var startTime = System.nanoTime();
+        update(level);
+        tickTimes.add(System.nanoTime() - startTime);
+        if (tickTimes.size() > 20) {
+            tickTimes.removeFirst();
+        }
+    }
+
+    public abstract void update(ServerLevel level);
+
+    @Override
     public void onDataReceived(MessageData data) {
         if (destroyed || !running) {
             return;
@@ -114,8 +128,8 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
     @Override
     public int getRange() {
         var relAltitude = (position.getY() - MIN_HEIGHT) / (double) (MAX_HEIGHT - MIN_HEIGHT);
-        var offRangeMax = ClassicPeripherals.CONFIG.satelliteMaxRange - ClassicPeripherals.CONFIG.satelliteMinRange;
-        return (int)(relAltitude * offRangeMax + ClassicPeripherals.CONFIG.satelliteMinRange);
+        var offRangeMax = ClassicPeripherals.CONFIG.satelliteHighRange - ClassicPeripherals.CONFIG.satelliteLowRange;
+        return (int) (relAltitude * offRangeMax + ClassicPeripherals.CONFIG.satelliteLowRange);
     }
 
     @Override
@@ -148,10 +162,22 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
         return new Object[]{running};
     }
 
-    public abstract double getTickTime();
+    public double getTickTime() {
+        if (tickTimes.isEmpty())
+            return 0;
+
+        return tickTimes.peekLast() / 1_000_000d;
+    }
 
     public double getAverageTickTime() {
-        return getTickTime();
+        if (tickTimes.isEmpty())
+            return 0;
+
+        var total = 0L;
+        for (var tickTime : tickTimes) {
+            total += tickTime;
+        }
+        return (total / (double) tickTimes.size()) / 1_000_000d;
     }
 
     public void destroy(Object source, boolean instant) {
