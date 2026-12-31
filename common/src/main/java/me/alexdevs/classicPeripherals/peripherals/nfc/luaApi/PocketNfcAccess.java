@@ -1,7 +1,6 @@
 package me.alexdevs.classicPeripherals.peripherals.nfc.luaApi;
 
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
-import me.alexdevs.classicPeripherals.core.Crypto;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -40,12 +39,7 @@ public class PocketNfcAccess {
     }
 
     public static Optional<String> getPrivateKey(int id) {
-        if (!nfcKeys.containsKey(id)) {
-            return Optional.empty();
-        }
-
-        var privateKey = nfcKeys.get(id);
-        return Optional.of(Crypto.derivePublicKey(privateKey));
+        return Optional.ofNullable(nfcKeys.get(id));
     }
 
     public static Optional<String> pop(int id) {
