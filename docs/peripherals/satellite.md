@@ -209,6 +209,9 @@ Messages can be sent to the type `SATELLITE` (0) or `DISH` (1).
 * `world_time(deviceid: int32): int32` Get the world day time.
 * `world_x(deviceid: int32): int32`, `world_y(deviceid: int32): int32`, `world_z(deviceid: int32): int32` Get the
   position of the satellite.
+* `world_raining(deviceid: int32): bool` Get whether it is raining.
+* `world_thundering(deviceid: int32): bool` Get whether it is thundering.
+* `world_thundering(deviceid: int32): int32` Count the players visible on the surface.
 
 #### Example
 
