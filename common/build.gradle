@@ -50,8 +50,13 @@ dependencies {
     compileOnly "folk.sisby:kaleido-config:${kaleido_version}"
     // Crypto, bundled by each loader at runtime
     compileOnly "org.bouncycastle:bcprov-jdk18on:${bouncycastle_version}"
+    testRuntimeOnly "org.bouncycastle:bcprov-jdk18on:${bouncycastle_version}"
     // Sable companion (sub-level distance), common artifact
     compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}"
+}
+
+testing.suites.test {
+    useJUnitJupiter('5.11.3')
 }
 
 configurations {
