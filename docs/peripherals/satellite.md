@@ -13,10 +13,10 @@ Communicating with the network requires a **Satellite Dish**, while launching ne
 
 <div class="infobox" markdown>
 
-| Label     | Value               |
-|-----------|---------------------|
+| Label     | Value                |
+|-----------|----------------------|
 | **ID**    | `satellite_launcher` |
-| **Since** | v0.7.0              |
+| **Since** | v0.7.0               |
 
 </div>
 
@@ -65,7 +65,7 @@ like `peripheral.wrap` or `peripheral.find`.
   and 65535 (inclusive)**.
 * `getChannel(): number` Get the configured channel of the satellite yet to launch.
 * `flash(firmware: string, label: string|nil): void` Flash firmware onto the loaded satellite. Only CPU satellites
-  accept firmware. The firmware can be up to **64 KiB**.
+  accept firmware. The firmware can be up to **256 KiB**.
 * `destroy(uuid: string): boolean` Destroy an orbiting satellite by its UUID. Only works for satellites orbiting
   above chunks close to the launcher.
 * `getStatus(uuid: string): ...` Get the status of an orbiting satellite. For CPU satellites, returns `true` when
@@ -92,10 +92,10 @@ Two programs are provided in the ComputerCraft ROM:
 
 <div class="infobox" markdown>
 
-| Label     | Value    |
-|-----------|----------|
+| Label     | Value       |
+|-----------|-------------|
 | **ID**    | `satellite` |
-| **Since** | v0.7.0   |
+| **Since** | v0.7.0      |
 
 </div>
 
@@ -110,8 +110,8 @@ The peripheral name of the Satellite Dish is `satellite`, you can wrap it via th
 `peripheral.wrap` or `peripheral.find`.
 
 * `broadcast(data: string): void` Broadcast a message to the satellites of the network.
-* `setChannel(channel: number): void` Set the channel of the dish. It can be **any integer between 0 and 65535
-  (inclusive)**.
+* `setChannel(channel: number): void` Set the channel of the dish. It can be **any integer between 0 and 65535 (
+  inclusive)**.
 * `getChannel(): number` Get the channel of the dish.
 
 ### Events
@@ -134,11 +134,11 @@ dishes. Like the block dish, they can only transreceive when the sky is visible 
 Satellites are launched into orbit and orbit the world at high altitude. Each type of satellite has a different
 behaviour:
 
-| Type | Item | Can receive | Can run firmware |
-|------|------|-------------|------------------|
-| Relay | `satellite_relay` | Yes | No |
-| GPS | `satellite_gps` | No | No |
-| CPU | `satellite_cpu` | Yes | Yes |
+| Type  | Item              | Can receive | Can run firmware |
+|-------|-------------------|-------------|------------------|
+| Relay | `satellite_relay` | Yes         | No               |
+| GPS   | `satellite_gps`   | No          | No               |
+| CPU   | `satellite_cpu`   | Yes         | Yes              |
 
 ### Relay satellite
 
@@ -152,14 +152,16 @@ channel. Dishes receive these messages through the `satellite_message` event.
 
 ### CPU satellite
 
-The CPU satellite is a programmable satellite. It runs a **RISC-V** (RV32IMF_Zicsr) machine executing firmware that you flash onto
+The CPU satellite is a programmable satellite. It runs a **RISC-V** (RV32IMF_Zicsr) machine executing firmware that you
+flash onto
 it. Firmware can be flashed before launch with the `flash` method or program, or updated over-the-air with the
 `update` method.
 
-The machine has **64 KiB** of memory and executes **20,000 instructions per second** (configurable). If the firmware
+The machine has **256 KiB** of memory and executes **20,000 instructions per second** (configurable). If the firmware
 crashes, the satellite automatically restarts after **5 seconds**.
 
-Firmware is **RISC-V** machine code, not Lua: devices are accessed through system calls (`ecall`), and each device exposes
+Firmware is **RISC-V** machine code, not Lua: devices are accessed through system calls (`ecall`), and each device
+exposes
 numbered methods. The [SatelliteFirmware](https://github.com/Ale32bit/SatelliteFirmware) repository provides a C SDK
 with headers (`machine.h`, `system.h`, `satellite.h`, `world.h`) that wrap these calls.
 
