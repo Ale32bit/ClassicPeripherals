@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 public class Machine {
-    public static final int MEMORY_SIZE = 1024 * 64;
+    public static final int MEMORY_SIZE = 1024 * 256;
     private final CPU cpu = new CPU(this);
     protected final HashMap<Integer, SystemCall> systemCalls = new HashMap<>();
     protected final Memory memory = new Memory(0, MEMORY_SIZE);

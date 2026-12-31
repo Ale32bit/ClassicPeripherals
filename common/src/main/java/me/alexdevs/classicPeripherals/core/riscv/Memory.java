@@ -73,19 +73,27 @@ public final class Memory implements Bus {
         return Arrays.copyOfRange(memory, start, start + length);
     }
 
-    public int base() { return base; }
+    public int base() {
+        return base;
+    }
 
-    public int size() { return memory.length; }
+    public int size() {
+        return memory.length;
+    }
 
-    public byte[] backing() { return memory; }
+    public byte[] backing() {
+        return memory;
+    }
 
     public void restore(byte[] image) {
-        if (image.length != memory.length) {
-            throw new IllegalArgumentException(
-                    "expected " + memory.length + " bytes, got " + image.length);
+        clear();
+        if (image.length > memory.length) {
+            throw new IllegalArgumentException("image size " + image.length + " bytes exceeds memory size " + memory.length + " bytes");
         }
         System.arraycopy(image, 0, memory, 0, image.length);
     }
 
-    public void clear() { Arrays.fill(memory, (byte) 0); }
+    public void clear() {
+        Arrays.fill(memory, (byte) 0);
+    }
 }

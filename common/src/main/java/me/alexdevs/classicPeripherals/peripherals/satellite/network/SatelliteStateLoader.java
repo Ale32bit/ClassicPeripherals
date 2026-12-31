@@ -2,19 +2,18 @@ package me.alexdevs.classicPeripherals.peripherals.satellite.network;
 
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import com.google.gson.internal.Streams;
-import com.google.gson.stream.JsonWriter;
 import com.mojang.serialization.JsonOps;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.zip.DeflaterOutputStream;
+import java.util.zip.InflaterInputStream;
 
 import static me.alexdevs.classicPeripherals.ClassicPeripherals.LOGGER;
 
@@ -29,36 +28,54 @@ public class SatelliteStateLoader {
 
     public static void saveState(Satellite satellite) {
         var directory = getStateDirectory(satellite.getLevel().getServer());
-        var file = directory.resolve(satellite.getUUID() + ".json").toFile();
+        var file = directory.resolve(satellite.getUUID() + ".dat");
 
-        var json = DataComponentPatch.CODEC.encodeStart(JsonOps.INSTANCE, satellite.components.asPatch())
+        var json = DataComponentPatch.CODEC.encodeStart(
+                        JsonOps.INSTANCE, satellite.components.asPatch())
                 .getOrThrow();
 
-        file.getParentFile().mkdirs();
+        try {
+            Files.createDirectories(directory);
 
-        try (var writer = new JsonWriter(new FileWriter(file))) {
-            writer.setLenient(true);
-            Streams.write(json, writer);
+            try (var fileOut = Files.newOutputStream(file); var deflatedOut = new DeflaterOutputStream(fileOut)) {
+                deflatedOut.write(json.toString().getBytes(StandardCharsets.UTF_8));
+            }
         } catch (IOException e) {
-            LOGGER.error("Could not save satellite state for {}", satellite.uuid, e);
+            LOGGER.error("Could not save satellite state for {}", satellite.getUUID(), e);
         }
     }
 
     public static void loadState(Satellite satellite) {
         var directory = getStateDirectory(satellite.getLevel().getServer());
-        var file = directory.resolve(satellite.uuid.toString() + ".json").toFile();
-        if (!file.exists()) {
-            return;
-        }
+        var datFile = directory.resolve(satellite.uuid + ".dat");
+        var jsonFile = directory.resolve(satellite.uuid + ".json");
 
-        try (var reader = new BufferedReader(new FileReader(file))) {
-            var json = JsonParser.parseReader(reader);
-            var data = DataComponentPatch.CODEC.decode(JsonOps.INSTANCE, json);
-            if (data.result().isPresent()) {
-                satellite.components.applyPatch(data.result().get().getFirst());
+        try {
+            if (Files.exists(datFile)) {
+                try (var fileInput = Files.newInputStream(datFile);
+                     var inf = new InflaterInputStream(fileInput);
+                     var reader = new InputStreamReader(inf, StandardCharsets.UTF_8)) {
+                    applyState(satellite, reader);
+                }
+            } else if (Files.exists(jsonFile)) {
+                try (var reader = Files.newBufferedReader(jsonFile, StandardCharsets.UTF_8)) {
+                    applyState(satellite, reader);
+                }
+                Files.delete(jsonFile);
             }
         } catch (IOException | JsonParseException e) {
             LOGGER.error("Could not load satellite state for {}", satellite.uuid, e);
         }
+    }
+
+    private static void applyState(Satellite satellite, Reader reader) {
+        var json = JsonParser.parseReader(reader);
+
+        DataComponentPatch.CODEC.parse(JsonOps.INSTANCE, json)
+                .resultOrPartial(error -> LOGGER.error(
+                        "Could not decode satellite state for {}: {}",
+                        satellite.uuid,
+                        error))
+                .ifPresent(satellite.components::applyPatch);
     }
 }
