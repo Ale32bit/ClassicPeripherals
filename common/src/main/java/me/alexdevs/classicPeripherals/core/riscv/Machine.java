@@ -60,8 +60,8 @@ public class Machine {
                 Crypto.encodeBase64(memory),
                 registers,
                 floatRegisters,
-                cpu.pc,
                 cpu.csr.raw(),
+                cpu.pc,
                 paused,
                 halted,
                 trapCause, trapValue);

@@ -27,6 +27,9 @@ jobs:
     - name: Setup executable permissions
       run: chmod +x ./gradlew
 
+    - name: Run common tests
+      run: ./gradlew :common:test
+
     - name: Run Fabric datagen
       run: ./gradlew :fabric:runDatagen
 
