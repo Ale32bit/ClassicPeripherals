@@ -10,7 +10,7 @@ public class FloatRegister {
     }
 
     public void set(int index, float value) {
-        registers[index] = Float.floatToIntBits(value);
+        registers[index] = Float.floatToRawIntBits(value);
     }
 
     public int getRaw(int index) {

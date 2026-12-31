@@ -12,7 +12,6 @@ import me.alexdevs.classicPeripherals.peripherals.satellite.satellites.cpu.World
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
-import java.util.LinkedList;
 import java.util.Queue;
 import java.util.UUID;
 
@@ -22,6 +21,13 @@ public class CpuSatellite extends Satellite {
 
     public CpuSatellite(SatelliteNetwork network, UUID uuid, BlockPos position, ServerLevel level) {
         super(ModRegistry.Satellites.CPU, network, uuid, position, level);
+
+        if (loadMachine()) {
+            var timer = get(ModRegistry.DataComponents.TIMER.get());
+            if (timer != null) {
+                machine.getSystemDevice().setTimer(timer);
+            }
+        }
     }
 
     @Override
@@ -50,6 +56,8 @@ public class CpuSatellite extends Satellite {
         if (machine != null) {
             set(ModRegistry.DataComponents.CPU_STATE.get(), machine.serialize());
         }
+
+        set(ModRegistry.DataComponents.TIMER.get(), machine.getSystemDevice().getTimer());
 
         super.saveState();
     }

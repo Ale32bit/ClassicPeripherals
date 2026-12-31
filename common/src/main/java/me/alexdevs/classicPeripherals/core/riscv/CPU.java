@@ -39,9 +39,9 @@ public class CPU {
         pc = Instructions.execute(this, instruction, pc + 4);
     }
 
-    protected void ecall() {
+    protected void ecall() throws Trap {
         var call = registers.get(A7);
-        var args = new int[] {
+        var args = new int[]{
                 registers.get(A0),
                 registers.get(A1),
                 registers.get(A2),
@@ -57,11 +57,7 @@ public class CPU {
             return;
         }
 
-        try {
-            registers.set(A0, handler.call(this.machine, args));
-        } catch (Trap trap) {
-            machine.halt(trap);
-        }
+        registers.set(A0, handler.call(this.machine, args));
     }
 
 }

@@ -166,6 +166,7 @@ public class SatelliteNetwork {
         for (var receiver : receivers) {
             var range = Math.max(sourceRange, receiver.getRange());
             if (flatSource.distanceToSqr(flatPosition(receiver.getPosition())) <= range * range) {
+                data.traversed().add(receiver);
                 receiver.onDataReceived(data);
             }
         }

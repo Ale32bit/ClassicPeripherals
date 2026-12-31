@@ -3,7 +3,6 @@ package me.alexdevs.classicPeripherals.core.orbit;
 import me.alexdevs.classicPeripherals.core.orbit.devices.SystemDevice;
 import me.alexdevs.classicPeripherals.core.riscv.CPU;
 import me.alexdevs.classicPeripherals.core.riscv.Machine;
-import me.alexdevs.classicPeripherals.core.riscv.State;
 import me.alexdevs.classicPeripherals.core.riscv.Trap;
 
 import java.util.HashMap;
@@ -14,6 +13,7 @@ public class OrbitSystem extends Machine {
 
     private final HashMap<Integer, OrbitDevice> devices = new HashMap<>();
     private final Queue<Integer> pendingWakeupId = new LinkedList<>();
+    private SystemDevice systemDevice;
 
     public OrbitSystem() {
         setup();
@@ -21,7 +21,7 @@ public class OrbitSystem extends Machine {
 
     private void setup() {
         declareSystemCalls();
-        addDevice(SystemDevice::new);
+        systemDevice = addDevice(SystemDevice::new);
     }
 
     public void wakeUp(int deviceId) {
@@ -47,9 +47,11 @@ public class OrbitSystem extends Machine {
         setCall(3, this::findDevice);
     }
 
-    public void addDevice(DeviceSupplier supplier) {
+    public <T extends OrbitDevice> T addDevice(DeviceSupplier<T> supplier) {
         var deviceId = devices.size() + 1;
-        devices.put(deviceId, supplier.get(deviceId, this));
+        var device = supplier.get(deviceId, this);
+        devices.put(deviceId, device);
+        return device;
     }
 
     /**
@@ -104,5 +106,9 @@ public class OrbitSystem extends Machine {
         var typeBuffer = memory.read(index, length);
         var type = Utils.zstring(typeBuffer);
         return findDevice(type);
+    }
+
+    public SystemDevice getSystemDevice() {
+        return systemDevice;
     }
 }

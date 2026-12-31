@@ -451,6 +451,9 @@ public class ModRegistry {
                         .persistent(CPU_STATE_CODEC)
                         .build());
 
+        public static final RegistrySupplier<DataComponentType<Integer>> TIMER = register("timer",
+                DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT).build());
+
         private static <T> RegistrySupplier<DataComponentType<T>> register(String name, DataComponentType<T> type) {
             return COMPONENTS.register(name, () -> type);
         }

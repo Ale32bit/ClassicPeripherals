@@ -25,10 +25,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 
-import java.util.ArrayDeque;
-import java.util.LinkedList;
-import java.util.Queue;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Supplier;
 
 public abstract class Satellite extends SatelliteDevice implements DataComponentHolder {
@@ -222,8 +219,13 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
 
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof Satellite other && position.equals(other.position) && level.equals(other.level)
+        return obj instanceof Satellite other && level.equals(other.level)
                 && uuid.equals(other.uuid);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(uuid, level);
     }
 
     private void explode(double x, double y, double z) {

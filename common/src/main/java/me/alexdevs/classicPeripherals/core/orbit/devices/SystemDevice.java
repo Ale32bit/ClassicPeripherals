@@ -5,6 +5,8 @@ import me.alexdevs.classicPeripherals.core.orbit.OrbitFunction;
 import me.alexdevs.classicPeripherals.core.orbit.OrbitSystem;
 import me.alexdevs.classicPeripherals.core.riscv.Machine;
 
+import java.util.ArrayList;
+
 public class SystemDevice extends OrbitDevice {
     private int timer = -1;
 
@@ -15,11 +17,21 @@ public class SystemDevice extends OrbitDevice {
     @Override
     public void tick() {
         if (timer >= 0) {
+            if (timer > 0)
+                timer--;
             if (timer == 0) {
                 machine.wakeUp(deviceId);
+                timer--;
             }
-            timer--;
         }
+    }
+
+    public int getTimer() {
+        return timer;
+    }
+
+    public void setTimer(int timer) {
+        this.timer = timer;
     }
 
     @OrbitFunction(1)
