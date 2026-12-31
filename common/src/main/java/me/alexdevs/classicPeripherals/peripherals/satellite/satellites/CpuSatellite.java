@@ -56,6 +56,10 @@ public class CpuSatellite extends Satellite {
 
     @Override
     public Object[] getStatus() {
+        if (machine == null) {
+            return new Object[]{false};
+        }
+
         if (machine.isHalted()) {
             var trap = machine.getTrap();
             return trap
@@ -75,7 +79,9 @@ public class CpuSatellite extends Satellite {
     @Override
     public void onDataReceived(MessageData data) {
         super.onDataReceived(data);
-        machine.wakeUp(machine.findDevice("satellite"));
+        if (machine != null) {
+            machine.wakeUp(machine.findDevice("satellite"));
+        }
     }
 
     public Queue<MessageData> getDataQueue() {
@@ -104,7 +110,7 @@ public class CpuSatellite extends Satellite {
         }
 
         if (machine == null) {
-            machine = createMachine();
+            restart();
         }
 
         return true;
