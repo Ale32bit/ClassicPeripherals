@@ -146,10 +146,6 @@ public class SatelliteNetwork {
 
         var flatSource = flatPosition(sourcePosition);
 
-        if (data.traversed().contains(source)) {
-            return;
-        }
-
         data.traversed().add(source);
         data.hops().add(source);
 
