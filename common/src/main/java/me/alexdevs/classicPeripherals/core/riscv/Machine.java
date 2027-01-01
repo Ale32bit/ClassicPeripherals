@@ -23,13 +23,13 @@ public class Machine {
     }
 
     public boolean run(int ticks) {
-        if (halted) {
-            return false;
-        }
-
         for (int i = 0; i < ticks; i++) {
             if (paused) {
                 return true;
+            }
+
+            if (halted) {
+                return false;
             }
 
             try {
