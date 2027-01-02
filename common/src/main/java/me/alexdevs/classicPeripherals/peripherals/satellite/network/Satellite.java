@@ -131,7 +131,7 @@ public abstract class Satellite extends SatelliteDevice implements DataComponent
 
     @Override
     public Vec3 getPosition() {
-        return position.getCenter();
+        return Vec3.atLowerCornerOf(position);
     }
 
     public BlockPos getBlockPos() {
