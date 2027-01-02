@@ -1,5 +1,6 @@
 package me.alexdevs.classicPeripherals.core.riscv;
 
+import me.alexdevs.classicPeripherals.ClassicPeripherals;
 import me.alexdevs.classicPeripherals.core.Crypto;
 import org.bouncycastle.util.Arrays;
 
@@ -36,6 +37,10 @@ public class Machine {
                 cpu.step();
             } catch (Trap trap) {
                 halt(trap);
+                return false;
+            } catch (RuntimeException e) {
+                ClassicPeripherals.LOGGER.error("RISC-V runtime exception caught", e);
+                halt(new Trap(Trap.Cause.HARDWARE_ERROR, cpu.pc));
                 return false;
             }
         }

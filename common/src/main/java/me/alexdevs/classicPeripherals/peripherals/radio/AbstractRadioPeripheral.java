@@ -14,7 +14,6 @@ import org.jspecify.annotations.NonNull;
 import oshi.annotation.concurrent.GuardedBy;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Objects;
 import java.util.SplittableRandom;
 
 public abstract class AbstractRadioPeripheral implements IPeripheral {
@@ -75,22 +74,17 @@ public abstract class AbstractRadioPeripheral implements IPeripheral {
 
     public String flipString(String data, double percentage) {
         byte[] bytes = data.getBytes(StandardCharsets.ISO_8859_1);
-        long total = (long) bytes.length << 3;
-        long toFlip = (long) Math.ceil(total * percentage);
-        if (toFlip <= 0) return data;
 
-        long i = 0;
-        for (; i + 1 < toFlip; i += 2) {
-            long r = rng.nextLong();
-            long a = ((r >>> 32) * total) >>> 32;
-            long b = ((r & 0xFFFFFFFFL) * total) >>> 32;
-            bytes[(int) (a >>> 3)] ^= (byte) (1 << (a & 7));
-            bytes[(int) (b >>> 3)] ^= (byte) (1 << (b & 7));
+        if (bytes.length == 0) {
+            return data;
         }
 
-        if (i < toFlip) {
-            long a = (((rng.nextLong() >>> 32)) * total) >>> 32;
-            bytes[(int) (a >>> 3)] ^= (byte) (1 << (a & 7));
+        var toFlip = (long) Math.ceil(bytes.length * percentage);
+        var chunks = (int) Math.min(toFlip, 256);
+
+        for(int i = 0; i < chunks; i++) {
+            int idx = rng.nextInt(bytes.length);
+            bytes[idx] = (byte) rng.nextInt(256);
         }
 
         return new String(bytes, StandardCharsets.ISO_8859_1);
@@ -135,7 +129,7 @@ public abstract class AbstractRadioPeripheral implements IPeripheral {
         }
 
         var network = ClassicPeripherals.getRadioNetwork();
-        if(network != null) {
+        if (network != null) {
             network.broadcast(this, data);
             ping();
         }

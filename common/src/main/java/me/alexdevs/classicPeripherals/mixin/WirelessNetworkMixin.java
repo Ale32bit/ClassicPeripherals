@@ -32,7 +32,7 @@ public abstract class WirelessNetworkMixin {
             }
         } else {
             // Only ender wireless modems are capable of sending to other dimensions, but only if the block position is within 8 blocks.
-            if (interdimensional) {
+            if (interdimensional && receiver.isInterdimensional()) {
                 var originLevel = packet.sender().getLevel();
                 var destinationLevel = receiver.getLevel();
 

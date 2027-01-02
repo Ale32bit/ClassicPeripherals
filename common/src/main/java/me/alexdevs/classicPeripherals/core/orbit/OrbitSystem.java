@@ -29,7 +29,9 @@ public class OrbitSystem extends Machine {
             cpu().registers.set(CPU.A0, deviceId);
             resume();
         } else {
-            pendingWakeupId.offer(deviceId);
+            if (pendingWakeupId.size() < 255) {
+                pendingWakeupId.offer(deviceId);
+            }
         }
 
     }

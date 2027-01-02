@@ -21,10 +21,16 @@ public final class Memory implements Bus {
     }
 
     private int offset(int address, int width, Trap.Cause cause) throws Trap {
-        int offset = address - base;
-        if (Integer.compareUnsigned(offset, memory.length - width) > 0) {
+        if (width < 0 || width > memory.length) {
             throw new Trap(cause, address);
         }
+
+        int offset = address - base;
+        var end = (long) offset + width;
+        if (offset < 0 || end > memory.length) {
+            throw new Trap(cause, address);
+        }
+
         return offset;
     }
 

@@ -5,6 +5,7 @@ import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import me.alexdevs.classicPeripherals.ClassicPeripherals;
+import me.alexdevs.classicPeripherals.core.Compression;
 import me.alexdevs.classicPeripherals.core.Crypto;
 import me.alexdevs.classicPeripherals.utils.CryptoUtils;
 import org.jspecify.annotations.NonNull;
@@ -135,7 +136,7 @@ public abstract class AbstractCryptographicAcceleratorPeripheral implements IPer
     public final String decodeBase64(String data) {
         try {
             return Crypto.decodeBase64(data);
-        } catch(IllegalArgumentException e) {
+        } catch (IllegalArgumentException e) {
             return null;
         }
     }
@@ -211,7 +212,9 @@ public abstract class AbstractCryptographicAcceleratorPeripheral implements IPer
         try {
             return Compression.inflate(data);
         } catch (DataFormatException e) {
-            throw new LuaException("invalid compressed data format");
+            throw new LuaException(e.getMessage());
+        } catch (OutOfMemoryError e) {
+            throw new LuaException("Out of memory");
         }
     }
 }

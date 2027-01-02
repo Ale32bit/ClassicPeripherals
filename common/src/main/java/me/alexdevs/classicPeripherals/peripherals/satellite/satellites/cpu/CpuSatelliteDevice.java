@@ -73,7 +73,7 @@ public class CpuSatelliteDevice extends OrbitDevice {
         if (data == null) {
             return 0;
         }
-        return data.message().getBytes(StandardCharsets.ISO_8859_1).length;
+        return data.size();
     }
 
     // sourceType(): int - Get the source type of the next incoming message.

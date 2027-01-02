@@ -27,7 +27,7 @@ public class ClassicPeripheralsConfig extends WrappedConfig {
     @FloatRange(min = 0d, max = 1d)
     public double radioTowerLossFactor = 0.15;
 
-    @Comment("The maximum message size in bytes.")
+    @Comment("The maximum message size in bytes for radio network.")
     @IntegerRange(min = 1, max = Integer.MAX_VALUE)
     public int radioTowerMaxMessageSize = 8 * 1024 * 1024;
 
@@ -45,6 +45,10 @@ public class ClassicPeripheralsConfig extends WrappedConfig {
     @Comment("The maximum size of bytes allowed in the cryptographic accelerator random bytes generator.")
     @IntegerRange(min = 1, max = Integer.MAX_VALUE)
     public int cryptographicRandomBytesMaxSize = 65536;
+
+    @Comment("Maximum size of bytes allowed in the cryptographic accelerator inflate operation.")
+    @IntegerRange(min = 1, max = Integer.MAX_VALUE)
+    public int cryptographicInflateLimit = 1024 * 1024 * 32;
 
     @Comment("The maximum range of the Presence Sensor peripheral.")
     @FloatRange(min = 0, max = 1024)
@@ -72,6 +76,10 @@ public class ClassicPeripheralsConfig extends WrappedConfig {
     @Comment("Chance of hitting the closest player with a falling satellite pending for destruction.")
     @FloatRange(min = 0.0, max = 1.0)
     public float satelliteCalamityChance = 0.2F;
+
+    @Comment("The maximum message size in bytes for satellites.")
+    @IntegerRange(min = 1, max = Integer.MAX_VALUE)
+    public int satelliteMaxMessageSize = 8 * 1024 * 1024;
 
     @Comment("Enable the Ender Modem nerf.")
     public boolean enderModemNerf = true;
