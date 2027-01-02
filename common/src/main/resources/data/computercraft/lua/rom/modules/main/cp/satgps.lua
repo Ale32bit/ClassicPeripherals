@@ -9,7 +9,6 @@ local module = {}
 --- The channel which GPS requests and responses are broadcast on.
 module.CHANNEL_GPS = 65534
 module.MATCH_FORMAT = "([^;]+);([^;]+);([^;]+)"
-module.PLAYER_OFFSET_CONST = { x = 0.5, y = -1.12, z = 0.5 } -- Offsets for pocket computers, coordinates match gps.locate() output
 
 local function trilaterate(A, B, C)
     local a2b = B.vPosition - A.vPosition
@@ -72,17 +71,6 @@ local function unpack(data)
     end
 
     return { par1, par2, par3 }
-end
-
-local function apply_offset(tPos)
-    if not pocket then
-        return tPos
-    end
-    local tOut = tPos -- We are running on a Pocket computer, let's apply the offsets
-    for d,v in pairs(tPos) do
-        tOut[d] = math.floor((v + module.PLAYER_OFFSET_CONST[d]) * 100 + 0.5) / 100
-    end
-    return tOut
 end
 
 --- Tries to retrieve the computer or turtles own location.
@@ -177,14 +165,12 @@ function module.locate(_nTimeout, _bDebug)
 
     -- Return the response
     if pos1 and pos2 then
-        pos1, pos2 = apply_offset(pos1), apply_offset(pos2)
         if _bDebug then
             print("Ambiguous position")
             print("Could be " .. pos1.x .. "," .. pos1.y .. "," .. pos1.z .. " or " .. pos2.x .. "," .. pos2.y .. "," .. pos2.z)
         end
         return nil
     elseif pos1 then
-        pos1 = apply_offset(pos1)
         if _bDebug then
             print("Position is " .. pos1.x .. "," .. pos1.y .. "," .. pos1.z)
         end
